@@ -3,3 +3,4 @@ data/*.json
 data/*.token
 node_modules/
 dist/
+.angular/

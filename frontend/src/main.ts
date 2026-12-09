@@ -6,6 +6,15 @@ import { io } from 'socket.io-client';
 @Component({
     selector: 'app-root',
     imports: [FormsModule],
+    styles: `
+        @keyframes fadeOut {
+            0% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+        footer.fade-out {
+            animation: fadeOut 1s ease-out forwards;
+        }
+    `,
     template: `<header>
             <strong>SBC MIXER</strong
             ><span [class.online]="online()">{{
@@ -124,7 +133,7 @@ import { io } from 'socket.io-client';
                 </p>
             }
         </main>
-        <footer>{{ notice() }}</footer>`,
+        <footer [class.fade-out]="noticeClass()">{{ notice() }}</footer>`,
 })
 class App {
     socket = io();
@@ -132,6 +141,7 @@ class App {
     faders = signal<any[]>([]);
     state = signal<Record<string, any>>({});
     notice = signal('');
+    noticeClass = signal('');
     admin = false;
     token = '';
     password = '';
@@ -140,6 +150,7 @@ class App {
     selected = '';
     message = '';
     last = 0;
+    noticeTimeout: any = null;
     constructor() {
         this.socket.on('snapshot', (s) => {
             this.online.set(s.connected);
@@ -189,7 +200,25 @@ class App {
     command(p: any) {
         if (this.online() && this.socket.connected)
             this.socket.volatile.emit('command', p, (ok: boolean) => {
-                if (!ok) this.notice.set('Command rejected');
+                if (!ok) {
+                    // Clear any existing timeout
+                    if (this.noticeTimeout) {
+                        clearTimeout(this.noticeTimeout);
+                    }
+                    // Set the message and reset fade-out class
+                    this.notice.set('Command rejected');
+                    this.noticeClass.set('');
+                    
+                    // Start fade-out after 10 seconds
+                    this.noticeTimeout = setTimeout(() => {
+                        this.noticeClass.set('fade-out');
+                        // Clear after animation completes (1 second)
+                        setTimeout(() => {
+                            this.notice.set('');
+                            this.noticeClass.set('');
+                        }, 1000);
+                    }, 10000);
+                }
             });
     }
     drag(f: any, e: Event, final: boolean) {
