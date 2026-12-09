@@ -1,0 +1,47 @@
+services:
+    frontend:
+        build: ./frontend
+        ports: ['8080:80']
+        depends_on:
+            backend:
+                condition: service_healthy
+        restart: unless-stopped
+        networks:
+            - app-network
+    backend:
+        build: ./backend
+        ports: ['3000:3000']
+        volumes: ['./data:/data']
+        secrets: [auth_secret, admin_password]
+        restart: unless-stopped
+        networks:
+            - app-network
+        healthcheck:
+            test:
+                [
+                    'CMD',
+                    'node',
+                    '-e',
+                    "fetch('http://127.0.0.1:3000/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+                ]
+            interval: 30s
+            timeout: 5s
+            retries: 3
+            start_period: 10s
+    mock:
+        build: ./backend
+        command: ['npm', 'run', 'mock']
+        profiles: [mock]
+        ports: ['10023:10023/udp']
+        networks:
+            - app-network
+
+networks:
+    app-network:
+        driver: bridge
+
+secrets:
+    auth_secret:
+        file: .secrets/auth-secret
+    admin_password:
+        file: .secrets/admin-password

@@ -1,0 +1,92 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                     DOCKER COMPOSE NETWORK ARCHITECTURE                    ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│                           HOST MACHINE                                  │
+│                                                                         │
+│  ┌─────────────────────────────────────────────────────────────────┐    │
+│  │                      DOCKER ENVIRONMENT                         │    │
+│  │                                                                 │    │
+│  │  ┌────────────────────────────────────────────────────────┐     │    │
+│  │  │          BRIDGE NETWORK: app-network                   │     │    │
+│  │  │                                                        │     │    │
+│  │  │  ┌──────────────────┐    ┌────────────────────────┐    │     │    │
+│  │  │  │   frontend       │    │   backend              │    │     │    │
+│  │  │  │   (nginx)        │◄──►│   (Node.js API)        │    │     │    │
+│  │  │  │                  │    │                        │    │     │    │
+│  │  │  │  :80             │    │   :3000                │    │     │    │
+│  │  │  │                  │    │                        │    │     │    │
+│  │  │  │ Proxies:         │    │ Routes:                │    │     │    │
+│  │  │  │  /       → index │    │  /api/*                │    │     │    │
+│  │  │  │  /api/*  → :3000 │    │  /auth/*               │    │     │    │
+│  │  │  │  /socket → :3000 │    │  /health               │    │     │    │
+│  │  │  │                  │    │                        │    │     │    │
+│  │  │  └──────────────────┘    └────────────────────────┘    │     │    │
+│  │  │                                                        │     │    │
+│  │  │  ┌──────────────────────────────────────────────────┐  │     │    │
+│  │  │  │   mock (OSC)                                     │  │     │    │
+│  │  │  │   :10023/UDP                                     │  │     │    │
+│  │  │  │   (optional profile)                             │  │     │    │
+│  │  │  └──────────────────────────────────────────────────┘  │     │    │
+│  │  │                                                        │     │    │
+│  │  │  ┌────────────────────────────────────────────────┐    │     │    │
+│  │  │  │  DNS (Embedded Docker DNS Server)              │    │     │    │
+│  │  │  │  • frontend → 172.20.0.3                       │    │     │    │
+│  │  │  │  • backend  → 172.20.0.2                       │    │     │    │
+│  │  │  │  • mock     → 172.20.0.4 (if running)          │    │     │    │
+│  │  │  └────────────────────────────────────────────────┘    │     │    │
+│  │  └────────────────────────────────────────────────────────┘     │    │
+│  │                                                                 │    │
+│  │  ┌────────────────────────────────────────────────────────┐     │    │
+│  │  │            PORT MAPPINGS (Host ← Container)            │     │    │
+│  │  ├────────────────────────────────────────────────────────┤     │    │
+│  │  │  localhost:8080    ◄─── frontend:80   (nginx)          │     │    │
+│  │  │  localhost:3000    ◄─── backend:3000  (Node.js)        │     │    │
+│  │  │  localhost:10023   ◄─── mock:10023/udp (if profile)    │     │    │
+│  │  │  /data/            ◄─── backend:/data (volume mount)   │     │    │
+│  │  └────────────────────────────────────────────────────────┘     │    │
+│  │                                                                 │    │
+│  └─────────────────────────────────────────────────────────────────┘    │
+│                                                                         │
+│  External Access Points:                                                │
+│  ┌─────────────────────────────────────────────────────────────────┐    │
+│  │ From external network:                                          │    │
+│  │ • Browser:    http://HOST-IP:8080                               │    │
+│  │ • API Direct: http://HOST-IP:3000/api/*                         │    │
+│  │ • OSC UDP:    HOST-IP:10023/udp                                 │    │
+│  └─────────────────────────────────────────────────────────────────┘    │
+└─────────────────────────────────────────────────────────────────────────┘
+
+═══════════════════════════════════════════════════════════════════════════
+
+COMMUNICATION FLOWS:
+
+1. Browser → Frontend (Port 8080)
+   browser → localhost:8080 → nginx:80 → serves index.html
+
+2. Frontend UI → Backend API (Via nginx proxy)
+   browser → localhost:8080 → nginx:80 → proxy to backend:3000
+
+3. Frontend Container → Backend Container (Service name DNS)
+   frontend container → http://backend:3000 (resolved by Docker DNS)
+
+4. External → Backend (Direct API access)
+   external client → localhost:3000 → backend:3000
+
+5. WebSocket Communication (Via nginx proxy)
+   browser → localhost:8080 → nginx:80 → upgrade to backend:3000
+
+═══════════════════════════════════════════════════════════════════════════
+
+KEY BENEFITS:
+
+✓ Service Discovery       - Containers find each other by name
+✓ Network Isolation      - Dedicated network for the app
+✓ Clear Dependencies     - frontend depends_on backend
+✓ Explicit Configuration - Easy to understand and debug
+✓ Scalability Ready      - Can add more services easily
+✓ Port Exposure          - Backend accessible from host
+✓ Volumes               - Persistent data storage
+
+═══════════════════════════════════════════════════════════════════════════

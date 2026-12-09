@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "projects": {
+    "app": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "src/main.ts",
+            "index": "src/index.html",
+            "tsConfig": "tsconfig.json",
+            "styles": [
+              "src/styles.css"
+            ],
+            "assets": [
+              "src/manifest.webmanifest",
+              "src/icon.svg"
+            ],
+            "outputPath": "dist/app",
+            "serviceWorker": "ngsw-config.json"
+          }
+        }
+      }
+    }
+  }
+}

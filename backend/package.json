@@ -1,0 +1,21 @@
+{
+  "name": "sbc-x32-backend",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "mock": "node dist/mock.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "socket.io": "^4.8.1",
+    "osc": "^2.4.5",
+    "@mgraphic/cipher-token": "^1.1.10"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3",
+    "@types/node": "^22",
+    "@types/express": "^5"
+  }
+}
