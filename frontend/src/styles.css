@@ -41,13 +41,18 @@ input:disabled {
 }
 main {
     display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
+    overflow-x: auto;
     gap: 12px;
     padding: 16px;
 }
+main > :first-child {
+    margin-left: auto;
+}
+main > :last-child {
+    margin-right: auto;
+}
 .strip {
-    width: 145px;
+    flex: 0 0 145px;
     background: #252c35;
     border: 1px solid #414b58;
     border-radius: 12px;
