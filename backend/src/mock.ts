@@ -11,7 +11,7 @@ const clients = new Map<
     { address: string; port: number; expires: number }
 >();
 for (const c of catalog) {
-    values.set(c.address + '/mix/fader', { type: 'f', value: 0.5 });
+    values.set(c.address + '/mix/fader', { type: 'f', value: 0.75 });
     values.set(c.address + '/mix/on', { type: 'i', value: 1 });
     values.set(c.address + '/config/name', { type: 's', value: c.label });
 }

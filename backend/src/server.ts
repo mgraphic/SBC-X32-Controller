@@ -134,7 +134,7 @@ udp.on('message', (m: any, _t: any, info: any) => {
     io.emit('state', { id: c.id, ...s });
 });
 udp.open();
-setInterval(() => {
+const statusInterval = setInterval(() => {
     send('/info');
     const next = !!config.host && Date.now() - lastSeen < 7000;
     if (next !== connected) {
@@ -147,7 +147,7 @@ setInterval(() => {
         publish();
     }
 }, 1000);
-setInterval(() => {
+const queryInterval = setInterval(() => {
     send('/xremote');
     query();
 }, 4000);
@@ -275,3 +275,27 @@ io.on('connection', (socket) => {
     });
 });
 server.listen(3000, '0.0.0.0');
+
+let shuttingDown = false;
+function shutdown(signal: string) {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    console.log(`Received ${signal}, shutting down`);
+    const timeout = setTimeout(() => {
+        console.error('Shutdown timed out');
+        process.exit(1);
+    }, 8000);
+    timeout.unref();
+    clearInterval(statusInterval);
+    clearInterval(queryInterval);
+    if (ready) udp.close();
+    else udp.once('ready', () => udp.close());
+    io.close((error) => {
+        if (error) {
+            console.error('Failed to close server', error);
+            process.exitCode = 1;
+        }
+    });
+}
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));
