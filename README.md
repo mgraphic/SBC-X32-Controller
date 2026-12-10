@@ -1,8 +1,167 @@
-# SBC X32 Controller — implementation starter
+# SBC X32 Controller
 
-Run `bash scripts/deploy.sh` on a Docker host. Open http://SERVER-IP:8080, select Settings, log in, enter the mixer IPv4 and port, assign controls and save. Refresh labels after the mixer connects. For mock testing run `docker compose --profile mock up -d --build` after deployment, obtain the mock container IPv4 with `docker inspect` and use that address in Settings. No startup commands change audio levels. Test on a non-live console first.
+A browser-based controller for selected X32 mixer faders and mutes. Run it on a Mac or Windows computer with Docker Desktop, then open it from a browser on the same network.
 
-After changing the backend, rebuild it with `docker compose up -d --build backend`. On shutdown, the backend closes its HTTP, Socket.IO and UDP connections before exiting.
+> **Before using a live console:** Test on a non-live mixer first. Starting the app does not intentionally change audio levels, but moving a fader or pressing mute sends a command to the mixer.
 
-## Limitations / verification
-This source has not been dependency-installed, compiled, Docker-tested or hardware-tested in the generation environment. Angular 22 dependency compatibility must be verified. Authentication uses @mgraphic/cipher-token to encrypt a salted scrypt verifier, using package.json bytes and the deployment secret as key material. The verifier is persisted in data/admin.token and decrypted at startup; login uses constant-time hash comparison and expiring bearer sessions. The bootstrap password remains in a permission-restricted plaintext Compose secret; protect it. Changes to backend/package.json or the deployment secret invalidate the token: back up the files together, or deliberately remove data/admin.token to regenerate from the bootstrap password while the service is stopped. The package API was checked against the upstream README, but installation and runtime integration have not been tested. HTTP is suitable only for isolated testing; use a trusted HTTPS reverse proxy for credentials and PWA installation. The native vertical range control provides a basic fader and unity snap, not a custom physical-style fader; tick spacing is approximate. Reordering uses arrows rather than drag/drop. Connection testing occurs after saving, not against a separate candidate endpoint. The mock is basic and does not simulate every firmware behavior. UDP delivery is not guaranteed; periodic queries reconcile state. Commands are not confirmed by acknowledgments from the console. Maximum levels constrain app commands only, not physical console moves. No offline commands are intentionally queued. Test mute, reconnect, labels, multiple browsers and max/lock behavior before live use. No external network exposure is recommended.
+## What the app looks like
+
+The mixer view shows the controls you have assigned:
+
+![Mixer view with three example faders](docs/screenshots/mixer.png)
+
+Use **Settings** to log in and configure the mixer:
+
+![Settings login above example faders](docs/screenshots/settings.png)
+
+These screenshots use simulated mixer data. A new installation starts with no assigned controls.
+
+## What you need
+
+- A Mac or Windows computer on a network that can reach the mixer.
+- The mixer's IPv4 address and UDP port (usually `10023`).
+- Docker Desktop, Git, and OpenSSL, installed as described below.
+- A web browser. Other devices can use the app if they can reach the computer running Docker.
+
+> **Security:** The app uses plain HTTP by default, so passwords and traffic are not encrypted. Use it only on a trusted, isolated network for testing; do not expose it to the internet. Use a trusted HTTPS reverse proxy for credentials and PWA installation.
+
+## 1. Install the prerequisites
+
+Choose the section for your computer. You do not need to install Node.js locally; Docker builds the app.
+
+### Mac
+
+1. Download and install [Docker Desktop for Mac](https://docs.docker.com/desktop/setup/install/mac-install/). Open Docker Desktop and wait for it to finish starting.
+2. Open **Terminal**. Install [Homebrew](https://brew.sh/) if you do not already have it, following the instructions on its website.
+3. Install OpenSSL:
+
+   ```bash
+   brew install openssl@3
+   export PATH="$(brew --prefix openssl@3)/bin:$PATH"
+   ```
+
+   Run the `export` command again in each new Terminal window before running the deployment script.
+4. Check the tools:
+
+   ```bash
+   openssl version
+   git --version
+   docker compose version
+   ```
+
+   If macOS prompts you to install developer command-line tools for Git, follow the prompt.
+
+### Windows
+
+These instructions use Ubuntu in Windows Subsystem for Linux (WSL), because the deployment script requires Bash. Run the Linux commands in the **Ubuntu** terminal, not PowerShell.
+
+1. Open **PowerShell as administrator** and install WSL and Ubuntu:
+
+   ```powershell
+   wsl --install -d Ubuntu
+   ```
+
+   Restart if prompted, then open **Ubuntu** from the Start menu and finish creating its Linux username and password. See [Microsoft's WSL installation guide](https://learn.microsoft.com/en-us/windows/wsl/install) if needed.
+2. Download and install [Docker Desktop for Windows](https://docs.docker.com/desktop/setup/install/windows-install/). Start it, enable the WSL 2 engine, and enable integration for Ubuntu under **Settings > Resources > WSL Integration**. See [Docker's WSL integration guide](https://docs.docker.com/desktop/features/wsl/).
+3. In the **Ubuntu** terminal, install OpenSSL and Git:
+
+   ```bash
+   sudo apt update
+   sudo apt install -y openssl git
+   ```
+
+4. Check the tools in Ubuntu:
+
+   ```bash
+   openssl version
+   git --version
+   docker compose version
+   ```
+
+   If the Docker command fails, make sure Docker Desktop is running and Ubuntu integration is enabled.
+
+## 2. Download and start the app
+
+Use Terminal on Mac or the Ubuntu terminal on Windows:
+
+```bash
+git clone https://github.com/mgraphic/SBC-X32-Controller.git
+cd SBC-X32-Controller
+bash scripts/deploy.sh
+```
+
+On Windows, run these commands from your Ubuntu home directory (for example, run `cd ~` first) so the project and its secrets stay in the Linux filesystem.
+
+The first run asks for an admin password and confirmation. Choose a strong password of 4 to 256 characters; typing is hidden. The script offers `0000` if the first entry is left blank, but **do not use that default**. It then generates an authentication secret and builds and starts the containers. The initial build may take several minutes.
+
+The script keeps existing secrets on later runs and will not ask for a new password. Keep the `.secrets/` and `data/` directories private and back them up securely; `.secrets/admin-password` contains the bootstrap password in plaintext.
+
+## 3. Find the computer's network IP address
+
+The **computer's IP** is for opening the app from another device. It is different from the **mixer's IP**, which you enter in Settings. Look for an IPv4 address such as `192.168.1.25` on the network connected to the mixer and your browser device; do not use `127.0.0.1` for access from another device.
+
+### Mac
+
+Open **System Settings > Network**, select the active Wi-Fi or Ethernet connection, and look for its IP address in the connection details. Alternatively, in Terminal:
+
+```bash
+ipconfig getifaddr en0
+```
+
+If that prints nothing or the wrong address, use System Settings to check the active interface.
+
+### Windows
+
+Open **PowerShell** or **Command Prompt** and run:
+
+```powershell
+ipconfig
+```
+
+Find **IPv4 Address** under the active Wi-Fi or Ethernet adapter. Use the Windows address, not the address of a WSL, Docker, VPN, or disconnected adapter.
+
+## 4. Open and configure the controller
+
+1. On the computer running Docker, open [http://localhost:8080](http://localhost:8080). From another device on the same network, open `http://COMPUTER-IP:8080`, replacing `COMPUTER-IP` with the address found above.
+2. Select **Settings**, enter the admin password you chose during deployment, and select **Login**.
+3. Enter the **mixer's IPv4 address** in **Mixer IPv4** and its UDP port in **Port**. Find the mixer address in the mixer's network settings; do not use the computer's address unless you are using a mock on that address.
+4. Select a control from the list and choose **Add**. Give it a display name, set its maximum level and lock option if needed, and repeat for other controls. Use the arrows to reorder them.
+5. Select **Save configuration**. The app tests the connection after saving, not before. Once connected, select **Refresh labels / reload saved settings** to fetch mixer labels.
+6. Confirm the status shows **Connected** before testing faders and mute. Refreshing settings reloads the saved configuration, so save changes first.
+
+If another device cannot open the app, check that it is on the same network, the computer's firewall permits TCP port `8080`, and Docker Desktop is running. The backend also publishes TCP port `3000`; restrict access to trusted devices.
+
+## Optional: test with a mock mixer
+
+The mock is a basic simulator, not a complete X32. After the initial deployment, run this from the project directory:
+
+```bash
+docker compose --profile mock up -d --build
+docker inspect --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$(docker compose ps -q mock)"
+```
+
+Enter the printed **container IPv4 address** and port `10023` in Settings, then save. This changes the saved mixer endpoint; restore the real mixer's address and save again before using it. The mock publishes UDP port `10023` on the host, so that port must be available.
+
+## Managing the app
+
+Run these commands from the project directory in Terminal or Ubuntu:
+
+| Task | Command |
+| --- | --- |
+| Check container status | `docker compose ps` |
+| View logs | `docker compose logs --tail=100` |
+| Stop the app | `docker compose down` |
+| Start again | `docker compose up -d` |
+| Rebuild after source changes | `docker compose up -d --build` |
+| Rebuild only the backend | `docker compose up -d --build backend` |
+
+Stopping the app does not remove its configuration or secrets. If startup fails, check that Docker Desktop is running, ports `8080` and `3000` are available, and inspect the logs. If the mixer remains disconnected, check its IP and port, network reachability and UDP firewall rules; Docker Desktop networking can differ from a native Linux Docker host.
+
+## Important limitations
+
+- HTTP is for isolated testing only. No external network exposure is recommended.
+- Authentication stores an encrypted salted scrypt verifier in `data/admin.token`. Changes to `backend/package.json` or the deployment secret invalidate it. Back up these files together, or deliberately remove `data/admin.token` while the service is stopped to regenerate it from the bootstrap password.
+- The fader is a native range control with approximate ticks and unity snap. Controls are reordered with arrows, not drag-and-drop.
+- UDP delivery is not guaranteed. Periodic queries reconcile state, but commands are not confirmed by console acknowledgments. No offline commands are intentionally queued.
+- Maximum levels constrain app commands only, not physical console moves. Test mute, reconnect, labels, multiple browsers, and maximum/lock behavior before live use.
+- Hardware and deployment behavior must be verified in your own environment; the mock does not simulate every firmware behavior.
