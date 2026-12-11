@@ -28,6 +28,11 @@ services:
             timeout: 5s
             retries: 3
             start_period: 10s
+    secret-generator:
+        build: ./backend
+        entrypoint: ['npx', '--no-install', '@mgraphic/cipher-token', 'generate']
+        network_mode: none
+        profiles: [tools]
     mock:
         build: ./backend
         command: ['npm', 'run', 'mock']

@@ -15,6 +15,17 @@ if [[ ! -f .secrets/admin-password ]]; then
  printf %s "$p" > .secrets/admin-password
  unset p c
 fi
-if [[ ! -f .secrets/auth-secret ]]; then command openssl rand -hex 32 > .secrets/auth-secret; fi
+if [[ ! -f .secrets/auth-secret ]]; then
+ docker compose build secret-generator
+ secret_tmp=$(mktemp .secrets/auth-secret.XXXXXX)
+ trap 'rm -f "$secret_tmp"' EXIT
+ docker compose run --rm --no-deps --no-TTY secret-generator > "$secret_tmp"
+ if [[ ! $(<"$secret_tmp") =~ ^[[:xdigit:]]{64}$ ]]; then
+  echo 'Authentication secret generation produced invalid output.' >&2
+  exit 1
+ fi
+ mv "$secret_tmp" .secrets/auth-secret
+ trap - EXIT
+fi
 docker compose up -d --build "$@"
 echo 'Open http://SERVER-IP:8080'

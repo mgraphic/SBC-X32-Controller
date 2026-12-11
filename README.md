@@ -20,7 +20,7 @@ These screenshots use simulated mixer data. A new installation starts with no as
 
 - A Mac or Windows computer on a network that can reach the mixer.
 - The mixer's IPv4 address and UDP port (usually `10023`).
-- Docker Desktop, Git, and OpenSSL, installed as described below.
+- Docker Desktop and Git, installed as described below.
 - A web browser. Other devices can use the app if they can reach the computer running Docker.
 
 > **Security:** The app uses plain HTTP by default, so passwords and traffic are not encrypted. Use it only on a trusted, isolated network for testing; do not expose it to the internet. Use a trusted HTTPS reverse proxy for credentials and PWA installation.
@@ -32,19 +32,9 @@ Choose the section for your computer. You do not need to install Node.js locally
 ### Mac
 
 1. Download and install [Docker Desktop for Mac](https://docs.docker.com/desktop/setup/install/mac-install/). Open Docker Desktop and wait for it to finish starting.
-2. Open **Terminal**. Install [Homebrew](https://brew.sh/) if you do not already have it, following the instructions on its website.
-3. Install OpenSSL:
+2. Open **Terminal** and check the tools:
 
    ```bash
-   brew install openssl@3
-   export PATH="$(brew --prefix openssl@3)/bin:$PATH"
-   ```
-
-   Run the `export` command again in each new Terminal window before running the deployment script.
-4. Check the tools:
-
-   ```bash
-   openssl version
    git --version
    docker compose version
    ```
@@ -63,17 +53,16 @@ These instructions use Ubuntu in Windows Subsystem for Linux (WSL), because the 
 
    Restart if prompted, then open **Ubuntu** from the Start menu and finish creating its Linux username and password. See [Microsoft's WSL installation guide](https://learn.microsoft.com/en-us/windows/wsl/install) if needed.
 2. Download and install [Docker Desktop for Windows](https://docs.docker.com/desktop/setup/install/windows-install/). Start it, enable the WSL 2 engine, and enable integration for Ubuntu under **Settings > Resources > WSL Integration**. See [Docker's WSL integration guide](https://docs.docker.com/desktop/features/wsl/).
-3. In the **Ubuntu** terminal, install OpenSSL and Git:
+3. In the **Ubuntu** terminal, install Git:
 
    ```bash
    sudo apt update
-   sudo apt install -y openssl git
+   sudo apt install -y git
    ```
 
 4. Check the tools in Ubuntu:
 
    ```bash
-   openssl version
    git --version
    docker compose version
    ```
@@ -92,7 +81,7 @@ bash scripts/deploy.sh
 
 On Windows, run these commands from your Ubuntu home directory (for example, run `cd ~` first) so the project and its secrets stay in the Linux filesystem.
 
-The first run asks for an admin password and confirmation. Choose a strong password of 4 to 256 characters; typing is hidden. The script offers `0000` if the first entry is left blank, but **do not use that default**. It then generates an authentication secret and builds and starts the containers. The initial build may take several minutes.
+The first run asks for an admin password and confirmation. Choose a strong password of 4 to 256 characters; typing is hidden. The script offers `0000` if the first entry is left blank, but **do not use that default**. It then builds a Docker image and uses `@mgraphic/cipher-token` inside a temporary container to generate an authentication secret before starting the app. The initial build may take several minutes.
 
 The script keeps existing secrets on later runs and will not ask for a new password. Keep the `.secrets/` and `data/` directories private and back them up securely; `.secrets/admin-password` contains the bootstrap password in plaintext.
 

@@ -8,8 +8,12 @@ import { io } from 'socket.io-client';
     imports: [FormsModule],
     styles: `
         @keyframes fadeOut {
-            0% { opacity: 1; }
-            100% { opacity: 0; }
+            0% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+            }
         }
         footer.fade-out {
             animation: fadeOut 1s ease-out forwards;
@@ -208,7 +212,7 @@ class App {
                     // Set the message and reset fade-out class
                     this.notice.set('Command rejected');
                     this.noticeClass.set('');
-                    
+
                     // Start fade-out after 10 seconds
                     this.noticeTimeout = setTimeout(() => {
                         this.noticeClass.set('fade-out');
