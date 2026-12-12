@@ -146,6 +146,8 @@ Run these commands from the project directory in Terminal or Ubuntu:
 
 Stopping the app does not remove its configuration or secrets. If startup fails, check that Docker Desktop is running, ports `8080` and `3000` are available, and inspect the logs. If the mixer remains disconnected, check its IP and port, network reachability and UDP firewall rules; Docker Desktop networking can differ from a native Linux Docker host.
 
+Backend and frontend TypeScript contracts shared across the API and socket connection live in `shared/models.d.ts`. Docker builds use the repository root as their context so both projects can access these types.
+
 ## Important limitations
 
 - HTTP is for isolated testing only. No external network exposure is recommended.

@@ -1,11 +1,15 @@
-export const catalog = [
-    ...[
-        ['channel', 'ch', 32],
-        ['bus', 'bus', 16],
-        ['aux', 'auxin', 8],
-        ['matrix', 'mtx', 6],
-    ].flatMap(([type, path, count]) =>
-        Array.from({ length: Number(count) }, (_, i) => {
+import type { CatalogEntry } from '../../shared/models.js';
+
+const groups: [string, string, number][] = [
+    ['channel', 'ch', 32],
+    ['bus', 'bus', 16],
+    ['aux', 'auxin', 8],
+    ['matrix', 'mtx', 6],
+];
+
+export const catalog: CatalogEntry[] = [
+    ...groups.flatMap(([type, path, count]) =>
+        Array.from({ length: count }, (_, i) => {
             const n = String(i + 1).padStart(2, '0');
             return {
                 id: `${type}-${n}`,

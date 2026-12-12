@@ -1,0 +1,99 @@
+import { Component, signal } from '@angular/core';
+import { io, type Socket } from 'socket.io-client';
+import type {
+    ClientToServerEvents,
+    Command,
+    Fader,
+    FaderState,
+    ServerToClientEvents,
+} from '../../../shared/models.js';
+import { AdminComponent } from './admin.component';
+import { db } from '../levels';
+
+@Component({
+    selector: 'app-controller',
+    imports: [AdminComponent],
+    templateUrl: './controller.component.html',
+    styleUrl: './controller.component.css',
+})
+export class ControllerComponent {
+    socket: Socket<ServerToClientEvents, ClientToServerEvents> = io();
+    online = signal(false);
+    faders = signal<Fader[]>([]);
+    state = signal<Record<string, FaderState>>({});
+    notice = signal('');
+    noticeClass = signal('');
+    admin = false;
+    last = 0;
+    noticeTimeout: ReturnType<typeof setTimeout> | null = null;
+
+    constructor() {
+        this.socket.on('snapshot', (s) => {
+            this.online.set(s.connected);
+            this.faders.set(s.config);
+            this.state.set(s.states);
+        });
+        this.socket.on('state', (s) =>
+            this.state.update((old) => ({ ...old, [s.id]: s })),
+        );
+        this.socket.on('disconnect', () => {
+            this.online.set(false);
+            this.state.set({});
+        });
+    }
+
+    level(id: string) {
+        const v = this.state()[id]?.value;
+        return v === undefined
+            ? '—'
+            : v === 0
+              ? '−∞ dB'
+              : db(v).toFixed(1) + ' dB';
+    }
+
+    command(p: Command) {
+        if (this.online() && this.socket.connected)
+            this.socket.volatile.emit('command', p, (ok: boolean) => {
+                if (!ok) {
+                    if (this.noticeTimeout) {
+                        clearTimeout(this.noticeTimeout);
+                    }
+                    this.notice.set('Command rejected');
+                    this.noticeClass.set('');
+                    this.noticeTimeout = setTimeout(() => {
+                        this.noticeClass.set('fade-out');
+                        setTimeout(() => {
+                            this.notice.set('');
+                            this.noticeClass.set('');
+                        }, 1000);
+                    }, 10000);
+                }
+            });
+    }
+
+    drag(f: Fader, e: Event, final: boolean) {
+        const el = e.target as HTMLInputElement;
+        let v = Number(el.value);
+        if (Math.abs(v - 0.75) < 0.012) v = 0.75;
+        v = Math.min(v, f.max);
+        el.value = String(v);
+        if (final || Date.now() - this.last > 35) {
+            this.last = Date.now();
+            this.command({ id: f.controlId, kind: 'fader', value: v });
+        }
+    }
+
+    mute(f: Fader) {
+        if (
+            f.controlId.startsWith('main') &&
+            !this.state()[f.controlId]?.muted &&
+            !confirm('Mute main output?')
+        )
+            return;
+        this.command({
+            id: f.controlId,
+            kind: 'mute',
+            value: !this.state()[f.controlId]?.muted,
+        });
+    }
+}

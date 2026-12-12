@@ -1,0 +1,55 @@
+<header>
+    <strong>SBC MIXER</strong>
+    <span [class.online]="online()">{{
+        online() ? '● Connected' : '● Disconnected'
+    }}</span>
+    <button (click)="admin = !admin">⚙ Settings</button>
+</header>
+<app-admin [hidden]="!admin" />
+<main>
+    @for (f of faders(); track f.controlId) {
+        <article class="strip">
+            <h3>{{ f.displayName }}</h3>
+            <small>{{ f.controlId }}</small>
+            <output>{{ level(f.controlId) }}</output>
+            <div class="track">
+                <div class="ticks">
+                    <span>+10</span><span>+5</span><span>0</span> <span>−5</span
+                    ><span>−10</span><span>−20</span> <span>−30</span
+                    ><span>−50</span><span>−∞</span>
+                </div>
+                <input
+                    class="fader"
+                    type="range"
+                    min="0"
+                    max="1"
+                    step="0.001"
+                    [attr.aria-label]="f.displayName + ' fader'"
+                    [value]="state()[f.controlId]?.value ?? 0"
+                    [disabled]="
+                        !online() ||
+                        f.locked ||
+                        state()[f.controlId]?.value === undefined
+                    "
+                    (input)="drag(f, $event, false)"
+                    (change)="drag(f, $event, true)"
+                />
+            </div>
+            <button
+                class="mute"
+                [class.muted]="state()[f.controlId]?.muted"
+                [disabled]="
+                    !online() ||
+                    f.locked ||
+                    state()[f.controlId]?.muted === undefined
+                "
+                (click)="mute(f)"
+            >
+                {{ state()[f.controlId]?.muted ? 'MUTED' : 'MUTE' }}
+            </button>
+        </article>
+    } @empty {
+        <p>No assigned controls. Open Settings to configure the mixer.</p>
+    }
+</main>
+<footer [class.fade-out]="noticeClass()">{{ notice() }}</footer>

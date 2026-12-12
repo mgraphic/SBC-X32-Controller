@@ -6,6 +6,12 @@
       "root": "",
       "sourceRoot": "src",
       "architect": {
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "buildTarget": "app:build"
+          }
+        },
         "build": {
           "builder": "@angular/build:application",
           "options": {
@@ -25,5 +31,8 @@
         }
       }
     }
+  },
+  "cli": {
+    "analytics": false
   }
 }

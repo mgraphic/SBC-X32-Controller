@@ -1,0 +1,22 @@
+section {
+    padding: 16px;
+    max-width: 850px;
+    margin: auto;
+}
+
+section article {
+    padding: 12px;
+    border: 1px solid #46515e;
+    margin: 8px 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 5px;
+}

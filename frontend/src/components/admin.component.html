@@ -1,0 +1,48 @@
+<section>
+    <h2>Settings</h2>
+    @if (!token) {
+        <input
+            type="password"
+            [(ngModel)]="password"
+            placeholder="Admin password"
+        />
+        <button (click)="login()">Login</button>
+    } @else if (draft) {
+        <label>Mixer IPv4 <input [(ngModel)]="draft.host" /></label>
+        <label>Port <input type="number" [(ngModel)]="draft.port" /></label>
+        <button (click)="load()">Refresh labels / reload saved settings</button>
+        <select [(ngModel)]="selected">
+            <option value="">Select control</option>
+            @for (c of catalog; track c.id) {
+                <option [value]="c.id">{{ c.id }} — {{ c.label }}</option>
+            }
+        </select>
+        <button (click)="add()">Add</button>
+        @for (f of draft.faders; track f.controlId; let i = $index) {
+            <article>
+                <b>{{ f.controlId }} · {{ label(f.controlId) }}</b>
+                <input [(ngModel)]="f.displayName" placeholder="Display name" />
+                <label>
+                    Maximum dB
+                    <input
+                        type="number"
+                        min="-90"
+                        max="10"
+                        [ngModel]="db(f.max)"
+                        (ngModelChange)="f.max = fromDb($event)"
+                    />
+                </label>
+                <label
+                    ><input type="checkbox" [(ngModel)]="f.locked" />
+                    Locked</label
+                >
+                <button (click)="move(i, -1)">↑</button>
+                <button (click)="move(i, 1)">↓</button>
+                <button (click)="draft.faders.splice(i, 1)">Remove</button>
+            </article>
+        }
+        <button (click)="save()">Save configuration</button>
+        <button (click)="token = ''; draft = null">Logout</button>
+    }
+    <p>{{ message }}</p>
+</section>

@@ -1,0 +1,110 @@
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px;
+    background: #242b34;
+    flex-wrap: wrap;
+}
+
+header span {
+    color: #ef8888;
+}
+
+header span.online {
+    color: #83dda0;
+}
+
+main {
+    display: flex;
+    overflow-x: auto;
+    gap: 12px;
+    padding: 16px;
+}
+
+main > :first-child {
+    margin-left: auto;
+}
+
+main > :last-child {
+    margin-right: auto;
+}
+
+.strip {
+    flex: 0 0 145px;
+    background: #252c35;
+    border: 1px solid #414b58;
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+}
+
+.strip h3 {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.strip small {
+    color: #aab3bf;
+}
+
+output {
+    display: block;
+    color: #8dd7ed;
+    margin: 12px 0;
+    font-size: 20px;
+}
+
+.track {
+    display: flex;
+    height: clamp(180px, 45vh, 420px);
+    justify-content: center;
+    gap: 8px;
+    margin: 15px 0;
+}
+
+.ticks {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #b8c1cc;
+}
+
+.fader {
+    writing-mode: vertical-lr;
+    direction: rtl;
+    width: 42px;
+    height: 100%;
+    padding: 0;
+    accent-color: #8dd7ed;
+    touch-action: none;
+}
+
+.mute {
+    width: 100%;
+    font-weight: bold;
+}
+
+.muted {
+    background: #a52e36;
+}
+
+footer {
+    text-align: center;
+    color: #efaaaa;
+}
+
+@keyframes fadeOut {
+    0% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+footer.fade-out {
+    animation: fadeOut 1s ease-out forwards;
+}
