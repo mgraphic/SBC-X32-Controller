@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import type {
     AdminConfigResponse,
@@ -17,6 +17,7 @@ import { db, fromDb } from '../levels';
     styleUrl: './admin.component.css',
 })
 export class AdminComponent {
+    private readonly changeDetector = inject(ChangeDetectorRef);
     token = '';
     password = '';
     draft: Config | null = null;
@@ -70,6 +71,8 @@ export class AdminComponent {
             await this.load();
         } catch (e) {
             this.message = String(e);
+        } finally {
+            this.changeDetector.markForCheck();
         }
     }
 
@@ -81,6 +84,8 @@ export class AdminComponent {
             this.message = '';
         } catch (e) {
             this.message = String(e);
+        } finally {
+            this.changeDetector.markForCheck();
         }
     }
 
@@ -115,6 +120,8 @@ export class AdminComponent {
             this.message = 'Saved';
         } catch (e) {
             this.message = String(e);
+        } finally {
+            this.changeDetector.markForCheck();
         }
     }
 }
