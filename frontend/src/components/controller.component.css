@@ -76,11 +76,19 @@ output {
 .fader {
     writing-mode: vertical-lr;
     direction: rtl;
-    width: 42px;
+    width: 44px;
     height: 100%;
     padding: 0;
     accent-color: #8dd7ed;
     touch-action: none;
+}
+
+.fader::-webkit-slider-thumb {
+    transform: scale(2.5);
+}
+
+.fader::-moz-range-thumb {
+    transform: scale(2.5);
 }
 
 .meter {
