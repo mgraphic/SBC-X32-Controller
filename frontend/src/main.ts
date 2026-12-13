@@ -8,4 +8,14 @@ bootstrapApplication(AppComponent, {
             enabled: location.protocol === 'https:',
         }),
     ],
-}).catch(console.error);
+})
+    .then(() => {
+        const iosVersion = navigator.userAgent.match(
+            /(?:iPhone|iPad|iPod).*OS (\d+)[_.]/,
+        );
+
+        if (!iosVersion || Number(iosVersion[1]) >= 17) {
+            document.getElementById('browser-warning')?.remove();
+        }
+    })
+    .catch(console.error);

@@ -128,6 +128,8 @@ After deploying the current version, open the app in Safari on the iPad, select 
 
 A service worker is not needed for standalone launch. The app enables its service worker only over HTTPS, so offline caching is unavailable over the default HTTP connection. Verify the Home Screen launch on your iPad; behavior can vary by iPadOS version.
 
+The Angular frontend targets iPadOS 17 and later. A browser warning appears if the app cannot start or if it identifies an older iOS version; some browsers do not expose their exact version.
+
 On iPadOS 16 and later, page and fader-strip overscroll are suppressed while normal scrolling remains available. Older iPadOS versions may still show the elastic scroll effect.
 
 ## Optional: test with a mock mixer
