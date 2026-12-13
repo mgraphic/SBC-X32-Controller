@@ -95,6 +95,8 @@ The script keeps existing secrets on later runs and will not ask for a new passw
 
 The **computer's IP** is for opening the app from another device. It is different from the **mixer's IP**, which you enter in Settings. Look for an IPv4 address such as `192.168.1.25` on the network connected to the mixer and your browser device; do not use `127.0.0.1` for access from another device.
 
+For a stable bookmark, give the host computer a consistent IP address. A DHCP reservation on the router is usually the simplest option; alternatively, configure a static IP on the computer that does not conflict with the DHCP pool or another device. Ask your network administrator for the correct address, subnet, gateway and DNS settings. The host and mixer need different IP addresses.
+
 ### Mac
 
 Open **System Settings > Network**, select the active Wi-Fi or Ethernet connection, and look for its IP address in the connection details. Alternatively, in Terminal:
@@ -142,6 +144,36 @@ The Angular frontend targets iPadOS 17 and later. A browser warning appears if t
 
 On iPadOS 16 and later, page and fader-strip overscroll are suppressed while normal scrolling remains available. Older iPadOS versions may still show the elastic scroll effect.
 
+## Customize the app
+
+The mixer controls and their display names can be changed in **Settings** without editing code; save the configuration when finished. To change the app's branding or appearance, edit the following files in your local repository:
+
+| What to customize | Where to edit |
+| --- | --- |
+| Name shown in the mixer header | Change `SBC MIXER` in [controller.component.html](frontend/src/components/controller.component.html). |
+| Browser tab title and iOS home-screen name | Change `<title>` and the `apple-mobile-web-app-title` content in [index.html](frontend/src/index.html). |
+| App and home-screen names | Change `name` and `short_name` in [manifest.webmanifest](frontend/src/manifest.webmanifest). Browsers may use different fields or allow a name to be entered when creating a shortcut. |
+| Home-screen icons | Replace [apple-touch-icon.png](frontend/src/apple-touch-icon.png) and/or [icon.svg](frontend/src/icon.svg). Keep the PNG at 192 × 192 pixels and update the manifest if you change icon filenames or sizes. |
+| Colors and styling | Edit page and common control styles in [styles.css](frontend/src/styles.css), mixer-specific styles in [controller.component.css](frontend/src/components/controller.component.css), and settings styles in [admin.component.css](frontend/src/components/admin.component.css). Browser theme colors are also set in `index.html` and the manifest. |
+
+For example, to change the page background, edit the `body` rule in `styles.css`:
+
+```css
+body {
+    background: #15191f;
+}
+```
+
+Replace the color with your chosen value, keeping the other existing `body` properties. Check text contrast and keep mute and meter states easy to distinguish.
+
+After saving changes, rebuild the frontend from the project directory:
+
+```bash
+docker compose up -d --build --no-deps frontend
+```
+
+This briefly interrupts connected browser sessions. Reload the page after the container starts; if the old appearance remains, hard-refresh or close and reopen the app. HTTPS service-worker caching can delay updates, and existing home-screen shortcuts may need to be removed and added again to pick up a new name or icon.
+
 ## Optional: test with a mock mixer
 
 The mock is a basic simulator, not a complete X32. After the initial deployment, run this from the project directory:
@@ -169,6 +201,12 @@ Run these commands from the project directory in Terminal or Ubuntu:
 | Rebuild only the backend | `docker compose up -d --build backend` |
 
 Stopping the app does not remove its configuration or secrets. If startup fails, check that Docker Desktop is running, ports `8080` and `3000` are available, and inspect the logs. If the mixer remains disconnected, check its IP and port, network reachability and UDP firewall rules; Docker Desktop networking can differ from a native Linux Docker host.
+
+### Starting after a host restart
+
+In Docker Desktop, enable **Settings > General > Start Docker Desktop when you sign in to your computer**. The frontend and backend use Docker's `unless-stopped` restart policy, so existing containers normally restart when Docker starts unless they were explicitly stopped. If you removed them with `docker compose down`, start them again with `docker compose up -d`.
+
+Docker Desktop's setting starts it **after user sign-in**, not necessarily at boot before anyone signs in. Plan for a secure host sign-in and network connection after a reboot; do not assume unattended startup. Test a host restart, wait for Docker and the network, then check `docker compose ps`, open the controller from a tablet, and confirm the mixer is connected before use. See [Docker Desktop settings](https://docs.docker.com/desktop/settings-and-maintenance/settings/).
 
 Backend and frontend TypeScript contracts shared across the API and socket connection live in `shared/models.d.ts`. Docker builds use the repository root as their context so both projects can access these types.
 
