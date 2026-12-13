@@ -21,6 +21,8 @@ export class ControllerComponent {
     online = signal(false);
     faders = signal<Fader[]>([]);
     state = signal<Record<string, FaderState>>({});
+    meters = signal<Record<string, number | null>>({});
+    readonly meterSegments = Array.from({ length: 20 }, (_, i) => i);
     notice = signal('');
     noticeClass = signal('');
     admin = false;
@@ -32,14 +34,37 @@ export class ControllerComponent {
             this.online.set(s.connected);
             this.faders.set(s.config);
             this.state.set(s.states);
+
+            if (!s.connected) {
+                this.meters.set({});
+            }
         });
         this.socket.on('state', (s) =>
             this.state.update((old) => ({ ...old, [s.id]: s })),
         );
+        this.socket.on('meters', (levels) => {
+            if (this.online()) {
+                this.meters.update((old) => ({ ...old, ...levels }));
+            }
+        });
         this.socket.on('disconnect', () => {
             this.online.set(false);
             this.state.set({});
+            this.meters.set({});
         });
+    }
+
+    meterPercent(id: string): number {
+        const value = this.meters()[id];
+
+        if (value == null || value <= 0) {
+            return 0;
+        }
+
+        return Math.max(
+            0,
+            Math.min(100, ((20 * Math.log10(value) + 60) / 60) * 100),
+        );
     }
 
     level(id: string) {

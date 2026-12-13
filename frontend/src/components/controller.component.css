@@ -82,6 +82,42 @@ output {
     touch-action: none;
 }
 
+.meter {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    justify-content: space-between;
+    width: clamp(7px, 1.8vh, 14px);
+    height: 100%;
+    transition: opacity 100ms linear;
+}
+
+.meter-dimmed {
+    opacity: 0.45;
+}
+
+.meter-led {
+    --led-color: #42c86a;
+    width: 100%;
+    aspect-ratio: 1;
+    background: var(--led-color);
+    opacity: 0.15;
+    transition: opacity 100ms linear;
+}
+
+.meter-led.yellow {
+    --led-color: #efcb43;
+}
+
+.meter-led.red {
+    --led-color: #ed4e4e;
+}
+
+.meter-led.lit {
+    opacity: 1;
+    box-shadow: 0 0 5px var(--led-color);
+}
+
 .mute {
     width: 100%;
     font-weight: bold;

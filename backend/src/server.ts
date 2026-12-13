@@ -10,6 +10,8 @@ import { getCipherToken, getDecipherToken } from '@mgraphic/cipher-token';
 import { dirname } from 'node:path';
 import { isIP } from 'node:net';
 import { catalog } from './catalog.js';
+import { decodeMeters, meterBanks, meterIndices } from './meters.js';
+import type { MeterBank } from './meters.js';
 import type {
     AdminConfigResponse,
     ClientToServerEvents,
@@ -150,6 +152,7 @@ let ready = false,
     connected = false;
 const states = new Map<string, FaderState>();
 const labels = new Map<string, string>();
+const meterTimeouts = new Map<MeterBank, ReturnType<typeof setTimeout>>();
 
 function send(address: string, args: OscArgument[] = []) {
     if (ready && config.host) {
@@ -181,6 +184,27 @@ function query() {
     }
 }
 
+function subscribeMeters() {
+    for (const bank of meterBanks) {
+        if (
+            config.faders.some((f) => meterIndices(f.controlId)?.bank === bank)
+        ) {
+            send('/meters', [
+                { type: 's', value: bank },
+                { type: 'i', value: 2 },
+            ]);
+        }
+    }
+}
+
+function clearMeters() {
+    for (const timeout of meterTimeouts.values()) {
+        clearTimeout(timeout);
+    }
+
+    meterTimeouts.clear();
+}
+
 function names() {
     for (const c of catalog)
         if (!c.id.startsWith('main')) {
@@ -198,6 +222,43 @@ udp.on('message', (m, _t, info) => {
     }
 
     lastSeen = Date.now();
+
+    if (m.address === '/meters/0' || m.address === '/meters/2') {
+        const bank = m.address;
+        const arg = m.args?.[0];
+        const levels = decodeMeters(
+            bank,
+            arg && !Array.isArray(arg) && arg.type === 'b'
+                ? arg.value
+                : undefined,
+            config.faders,
+        );
+
+        if (!levels) {
+            return;
+        }
+
+        io.volatile.emit('meters', levels);
+        clearTimeout(meterTimeouts.get(bank));
+
+        meterTimeouts.set(
+            bank,
+            setTimeout(() => {
+                const unavailable: Record<string, null> = {};
+
+                for (const f of config.faders) {
+                    if (meterIndices(f.controlId)?.bank === bank) {
+                        unavailable[f.controlId] = null;
+                    }
+                }
+
+                io.emit('meters', unavailable);
+                meterTimeouts.delete(bank);
+            }, 2000),
+        );
+
+        return;
+    }
 
     const c = catalog.find((c) => m.address.startsWith(c.address + '/'));
 
@@ -248,8 +309,10 @@ const statusInterval = setInterval(() => {
             send('/xremote');
             query();
             names();
+            subscribeMeters();
         } else {
             states.clear();
+            clearMeters();
         }
 
         publish();
@@ -258,6 +321,7 @@ const statusInterval = setInterval(() => {
 const queryInterval = setInterval(() => {
     send('/xremote');
     query();
+    subscribeMeters();
 }, 4000);
 const admin: RequestHandler = (req, res, next) => {
     const token = req.headers.authorization?.replace(/^Bearer /, '');
@@ -370,6 +434,7 @@ app.put('/api/admin/config', admin, (q, r) => {
     lastSeen = 0;
     states.clear();
     labels.clear();
+    clearMeters();
     publish();
     send('/info');
 
@@ -442,6 +507,7 @@ function shutdown(signal: string) {
 
     clearInterval(statusInterval);
     clearInterval(queryInterval);
+    clearMeters();
 
     if (ready) {
         udp.close();

@@ -35,6 +35,7 @@ export type Command =
 export interface ServerToClientEvents {
     snapshot: (snapshot: Snapshot) => void;
     state: (state: FaderState & { id: string }) => void;
+    meters: (levels: Record<string, number | null>) => void;
 }
 
 export interface ClientToServerEvents {

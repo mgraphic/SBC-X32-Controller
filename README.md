@@ -8,13 +8,15 @@ A browser-based controller for selected X32 mixer faders and mutes. Run it on a 
 
 The mixer view shows the controls you have assigned:
 
-![Mixer view with three example faders](docs/screenshots/mixer.png)
+![Mixer view with three faders, LED meters, and a muted channel](docs/screenshots/mixer.png)
 
 Use **Settings** to log in and configure the mixer:
 
-![Settings login above example faders](docs/screenshots/settings.png)
+![Settings login above example faders and LED meters](docs/screenshots/settings.png)
 
 These screenshots use simulated mixer data. A new installation starts with no assigned controls.
+
+Each fader has a live signal meter, scaled from −60 to 0 dBFS: green below −18 dBFS, yellow up to −6 dBFS, and red above that. Input and aux meters are pre-fader and pre-mute; bus, matrix and main meters show the mix bus meter levels. The stereo main meter shows the higher of left and right. An empty meter can indicate silence or unavailable metering.
 
 ## What you need
 
@@ -130,6 +132,8 @@ docker inspect --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}
 ```
 
 Enter the printed **container IPv4 address** and port `10023` in Settings, then save. This changes the saved mixer endpoint; restore the real mixer's address and save again before using it. The mock publishes UDP port `10023` on the host, so that port must be available.
+
+The mock generates fluctuating simulated signal levels; bus, matrix and main meters respond to their fader and mute controls. It does not generate audio.
 
 ## Managing the app
 

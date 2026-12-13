@@ -8,6 +8,7 @@
 <app-admin [hidden]="!admin" />
 <main>
     @for (f of faders(); track f.controlId) {
+        @let meterLevel = meterPercent(f.controlId);
         <article class="strip">
             <h3>{{ f.displayName }}</h3>
             <small>{{ f.controlId }}</small>
@@ -34,6 +35,30 @@
                     (input)="drag(f, $event, false)"
                     (change)="drag(f, $event, true)"
                 />
+                <div
+                    class="meter"
+                    [class.meter-dimmed]="state()[f.controlId]?.muted"
+                    role="meter"
+                    [attr.aria-label]="f.displayName + ' signal level'"
+                    aria-valuemin="-60"
+                    aria-valuemax="0"
+                    [attr.aria-valuenow]="(meterLevel * 0.6 - 60).toFixed(0)"
+                    [attr.aria-valuetext]="
+                        meters()[f.controlId] == null
+                            ? 'Unavailable'
+                            : (meterLevel * 0.6 - 60).toFixed(0) + ' dBFS'
+                    "
+                >
+                    @for (segment of meterSegments; track segment) {
+                        <span
+                            class="meter-led"
+                            [class.yellow]="segment >= 14 && segment < 18"
+                            [class.red]="segment >= 18"
+                            [class.lit]="meterLevel > segment * 5"
+                            aria-hidden="true"
+                        ></span>
+                    }
+                </div>
             </div>
             <button
                 class="mute"
