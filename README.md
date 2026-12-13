@@ -8,13 +8,17 @@ A browser-based controller for selected X32 mixer faders and mutes. Run it on a 
 
 The mixer view shows the controls you have assigned:
 
-![Mixer view with three faders, LED meters, and a muted channel](docs/screenshots/mixer.png)
+![Mixer view showing Lobby matrix and Overflow Room bus faders and signal meters](docs/screenshots/mixer.png)
 
 Use **Settings** to log in and configure the mixer:
 
-![Settings login above example faders and LED meters](docs/screenshots/settings.png)
+![Settings login above the Lobby and Overflow Room faders](docs/screenshots/settings.png)
 
-These screenshots use simulated mixer data. A new installation starts with no assigned controls.
+After logging in, configure the mixer connection and assigned controls:
+
+![Configuration form with an example mixer address, Lobby matrix, and Overflow Room bus](docs/screenshots/configuration.png)
+
+These screenshots use simulated mixer data and an example address. A new installation starts with no assigned controls.
 
 Each fader has a live signal meter, scaled from −60 to 0 dBFS: green below −18 dBFS, yellow up to −6 dBFS, and red above that. Input and aux meters are pre-fader and pre-mute; bus, matrix and main meters show the mix bus meter levels. The stereo main meter shows the higher of left and right. An empty meter can indicate silence or unavailable metering.
 
@@ -122,11 +126,17 @@ Find **IPv4 Address** under the active Wi-Fi or Ethernet adapter. Use the Window
 
 If another device cannot open the app, check that it is on the same network, the computer's firewall permits TCP port `8080`, and Docker Desktop is running. The backend also publishes TCP port `3000`; restrict access to trusted devices.
 
-### Add to an iPad Home Screen
+### Save the app on a phone or tablet
 
-After deploying the current version, open the app in Safari on the iPad, select **Share > Add to Home Screen**, then tap **Add**. Launch it from the Home Screen to open it as a standalone app. If you already added a shortcut before updating, delete it and add it again. The **Open as Web App** option may not appear on older iPadOS versions.
+On the mobile device, first open `http://COMPUTER-IP:8080` using the computer's network IP from step 3. Do not use `localhost`, which refers to the mobile device itself.
 
-A service worker is not needed for standalone launch. The app enables its service worker only over HTTPS, so offline caching is unavailable over the default HTTP connection. Verify the Home Screen launch on your iPad; behavior can vary by iPadOS version.
+**iPad or iPhone:** In Safari, tap **Share > Add to Home Screen**, then tap **Add**. If available, enable **Open as Web App** to launch without the browser controls. If you already added a shortcut before updating, delete it and add it again. The **Open as Web App** option may not appear on older iOS or iPadOS versions.
+
+**Android phone or tablet:** In Chrome, tap the three-dot menu, then **Add to home screen > Create shortcut**. Choose a name and tap **Add**, following any device prompts. Menu names can vary by browser and version; see [Chrome's shortcut instructions](https://support.google.com/chrome/answer/15085120?co=GENIE.Platform%3DAndroid). Other mobile browsers may offer a similar home-screen option or a regular bookmark in their menu.
+
+Open the saved icon to return to the controller. A shortcut may open in the browser rather than as a standalone app. The computer must be running the controller and reachable at the saved address; if its IP changes, update the shortcut.
+
+The app enables its service worker only over HTTPS, so offline caching is unavailable over the default HTTP connection. Home-screen and standalone behavior varies by device, browser, and connection security.
 
 The Angular frontend targets iPadOS 17 and later. A browser warning appears if the app cannot start or if it identifies an older iOS version; some browsers do not expose their exact version.
 

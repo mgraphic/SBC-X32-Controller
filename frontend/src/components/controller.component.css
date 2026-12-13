@@ -59,18 +59,54 @@ output {
 
 .track {
     display: flex;
-    height: clamp(180px, 45vh, 420px);
+    height: clamp(280px, 45vh, 420px);
     justify-content: center;
     gap: 8px;
     margin: 15px 0;
 }
 
 .ticks {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    font-size: 11px;
-    color: #b8c1cc;
+    position: relative;
+    flex: 0 0 38px;
+    margin: 8px 0;
+    color: #eee;
+    font-size: 13px;
+    line-height: 14px;
+    text-align: right;
+}
+
+.ticks::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 -1px auto;
+    width: 6px;
+    background: repeating-linear-gradient(
+        to bottom,
+        #eee 0 1px,
+        transparent 1px 2.5%
+    );
+}
+
+.ticks span {
+    position: absolute;
+    right: 12px;
+    transform: translateY(50%);
+    white-space: nowrap;
+}
+
+.ticks span:last-child {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 18px;
+}
+
+.ticks span::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: -12px;
+    width: 10px;
+    border-top: 1px solid currentColor;
 }
 
 .fader {
@@ -78,6 +114,7 @@ output {
     direction: rtl;
     width: 44px;
     height: 100%;
+    margin: 0;
     padding: 0;
     accent-color: #8dd7ed;
     touch-action: none;

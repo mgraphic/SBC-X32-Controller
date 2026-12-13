@@ -8,7 +8,7 @@ import type {
     ServerToClientEvents,
 } from '../../../shared/models.js';
 import { AdminComponent } from './admin.component';
-import { db } from '../levels';
+import { db, fromDb } from '../levels';
 
 @Component({
     selector: 'app-controller',
@@ -23,6 +23,19 @@ export class ControllerComponent {
     state = signal<Record<string, FaderState>>({});
     meters = signal<Record<string, number | null>>({});
     readonly meterSegments = Array.from({ length: 20 }, (_, i) => i);
+    readonly faderMarks = [
+        { label: '10', position: fromDb(10) * 100 },
+        { label: '5', position: fromDb(5) * 100 },
+        { label: '0', position: fromDb(0) * 100 },
+        { label: '−5', position: fromDb(-5) * 100 },
+        { label: '−10', position: fromDb(-10) * 100 },
+        { label: '−20', position: fromDb(-20) * 100 },
+        { label: '−30', position: fromDb(-30) * 100 },
+        { label: '−40', position: fromDb(-40) * 100 },
+        { label: '−50', position: fromDb(-50) * 100 },
+        { label: '−60', position: fromDb(-60) * 100 },
+        { label: '−∞', position: 0 },
+    ];
     notice = signal('');
     noticeClass = signal('');
     admin = false;

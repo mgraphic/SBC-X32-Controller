@@ -14,10 +14,12 @@
             <small>{{ f.controlId }}</small>
             <output>{{ level(f.controlId) }}</output>
             <div class="track">
-                <div class="ticks">
-                    <span>+10</span><span>+5</span><span>0</span> <span>−5</span
-                    ><span>−10</span><span>−20</span> <span>−30</span
-                    ><span>−50</span><span>−∞</span>
+                <div class="ticks" aria-hidden="true">
+                    @for (mark of faderMarks; track mark.label) {
+                        <span [style.bottom.%]="mark.position">{{
+                            mark.label
+                        }}</span>
+                    }
                 </div>
                 <input
                     class="fader"
