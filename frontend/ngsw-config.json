@@ -9,6 +9,7 @@
           "/index.html",
           "/*.js",
           "/*.css",
+          "/*.png",
           "/*.svg",
           "/*.webmanifest"
         ]

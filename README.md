@@ -25,7 +25,7 @@ Each fader has a live signal meter, scaled from −60 to 0 dBFS: green below −
 - Docker Desktop and Git, installed as described below.
 - A web browser. Other devices can use the app if they can reach the computer running Docker.
 
-> **Security:** The app uses plain HTTP by default, so passwords and traffic are not encrypted. Use it only on a trusted, isolated network for testing; do not expose it to the internet. Use a trusted HTTPS reverse proxy for credentials and PWA installation.
+> **Security:** The app uses plain HTTP by default, so passwords and traffic are not encrypted. Use it only on a trusted, isolated network for testing; do not expose it to the internet. Use a trusted HTTPS reverse proxy to protect credentials and enable service worker caching.
 
 ## 1. Install the prerequisites
 
@@ -121,6 +121,14 @@ Find **IPv4 Address** under the active Wi-Fi or Ethernet adapter. Use the Window
 6. Confirm the status shows **Connected** before testing faders and mute. Refreshing settings reloads the saved configuration, so save changes first.
 
 If another device cannot open the app, check that it is on the same network, the computer's firewall permits TCP port `8080`, and Docker Desktop is running. The backend also publishes TCP port `3000`; restrict access to trusted devices.
+
+### Add to an iPad Home Screen
+
+After deploying the current version, open the app in Safari on the iPad, select **Share > Add to Home Screen**, then tap **Add**. Launch it from the Home Screen to open it as a standalone app. If you already added a shortcut before updating, delete it and add it again. The **Open as Web App** option may not appear on older iPadOS versions.
+
+A service worker is not needed for standalone launch. The app enables its service worker only over HTTPS, so offline caching is unavailable over the default HTTP connection. Verify the Home Screen launch on your iPad; behavior can vary by iPadOS version.
+
+On iPadOS 16 and later, page and fader-strip overscroll are suppressed while normal scrolling remains available. Older iPadOS versions may still show the elastic scroll effect.
 
 ## Optional: test with a mock mixer
 

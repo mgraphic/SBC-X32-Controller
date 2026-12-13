@@ -1,15 +1,22 @@
 {
-  "name": "SBC Mixer Control",
-  "short_name": "SBC Mixer",
-  "start_url": "/",
-  "display": "standalone",
-  "background_color": "#15191f",
-  "theme_color": "#15191f",
-  "icons": [
-    {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml"
-    }
-  ]
+    "name": "SBC X32 Controller",
+    "short_name": "SBC Audio",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "orientation": "any",
+    "background_color": "#15191f",
+    "theme_color": "#15191f",
+    "icons": [
+        {
+            "src": "apple-touch-icon.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "icon.svg",
+            "sizes": "any",
+            "type": "image/svg+xml"
+        }
+    ]
 }

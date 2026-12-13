@@ -23,7 +23,8 @@
             ],
             "assets": [
               "src/manifest.webmanifest",
-              "src/icon.svg"
+              "src/icon.svg",
+              "src/apple-touch-icon.png"
             ],
             "outputPath": "dist/app",
             "serviceWorker": "ngsw-config.json"

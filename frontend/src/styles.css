@@ -1,6 +1,10 @@
 * {
     box-sizing: border-box;
 }
+html {
+    overscroll-behavior: none;
+}
+
 body {
     margin: 0;
     background: #15191f;

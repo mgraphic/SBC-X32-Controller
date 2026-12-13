@@ -19,6 +19,7 @@ header span.online {
 main {
     display: flex;
     overflow-x: auto;
+    overscroll-behavior-x: none;
     gap: 12px;
     padding: 16px;
 }
