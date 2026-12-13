@@ -93,7 +93,7 @@ output {
 }
 
 .meter-dimmed {
-    opacity: 0.45;
+    opacity: 0.4;
 }
 
 .meter-led {
@@ -115,6 +115,9 @@ output {
 
 .meter-led.lit {
     opacity: 1;
+}
+
+.meter:not(.meter-dimmed) .meter-led.lit {
     box-shadow: 0 0 5px var(--led-color);
 }
 
