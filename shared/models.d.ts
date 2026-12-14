@@ -9,6 +9,7 @@ export interface Config {
     host: string;
     port: number;
     faders: Fader[];
+    softUnitySnap: boolean;
 }
 
 export interface CatalogEntry {
@@ -26,6 +27,7 @@ export interface Snapshot {
     config: Fader[];
     states: Record<string, FaderState>;
     connected: boolean;
+    softUnitySnap: boolean;
 }
 
 export type Command =

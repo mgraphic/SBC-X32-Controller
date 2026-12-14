@@ -28,6 +28,7 @@ test('rejects malformed saved configuration before starting', () => {
     for (const config of [
         { host: 7, port: 10023, faders: [] },
         { host: '', port: 10023, faders: [{ controlId: 'channel-01' }] },
+        { host: '', port: 10023, faders: [], softUnitySnap: 'true' },
     ]) {
         const result = startWithConfig(config);
         assert.notEqual(result.status, 0);
@@ -40,6 +41,18 @@ test('accepts a saved configuration with the expected shape', () => {
         host: '',
         port: 10023,
         faders: [{ controlId: 'channel-01', displayName: 'Test', max: 1, locked: false }],
+        softUnitySnap: true,
+    });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /missing-secret/);
+    assert.doesNotMatch(result.stderr, /Invalid saved configuration/);
+});
+
+test('accepts a saved configuration without the optional snap setting', () => {
+    const result = startWithConfig({
+        host: '',
+        port: 10023,
+        faders: [],
     });
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /missing-secret/);

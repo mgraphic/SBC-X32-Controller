@@ -22,6 +22,7 @@ export class ControllerComponent {
     faders = signal<Fader[]>([]);
     state = signal<Record<string, FaderState>>({});
     meters = signal<Record<string, number | null>>({});
+    softUnitySnap = true;
     readonly meterSegments = Array.from({ length: 20 }, (_, i) => i);
     readonly faderMarks = [
         { label: '10', position: fromDb(10) * 100 },
@@ -47,6 +48,7 @@ export class ControllerComponent {
             this.online.set(s.connected);
             this.faders.set(s.config);
             this.state.set(s.states);
+            this.softUnitySnap = s.softUnitySnap;
 
             if (!s.connected) {
                 this.meters.set({});
@@ -112,7 +114,7 @@ export class ControllerComponent {
     drag(f: Fader, e: Event, final: boolean) {
         const el = e.target as HTMLInputElement;
         let v = Number(el.value);
-        if (Math.abs(v - 0.75) < 0.012) v = 0.75;
+        if (this.softUnitySnap && Math.abs(v - 0.75) < 0.012) v = 0.75;
         v = Math.min(v, f.max);
         el.value = String(v);
         el.style.setProperty('--fader-position', String(v));

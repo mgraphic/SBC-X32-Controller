@@ -38,13 +38,18 @@ function isFader(value: unknown): value is Fader {
     );
 }
 
-function isConfig(value: unknown): value is Config {
+type SavedConfig = Omit<Config, 'softUnitySnap'> &
+    Partial<Pick<Config, 'softUnitySnap'>>;
+
+function isConfig(value: unknown): value is SavedConfig {
     return (
         isRecord(value) &&
         typeof value.host === 'string' &&
         typeof value.port === 'number' &&
         Array.isArray(value.faders) &&
-        value.faders.every(isFader)
+        value.faders.every(isFader) &&
+        (value.softUnitySnap === undefined ||
+            typeof value.softUnitySnap === 'boolean')
     );
 }
 
@@ -52,7 +57,12 @@ const file = process.env.CONFIG_PATH || '../data/config.json';
 
 mkdirSync(dirname(file), { recursive: true });
 
-let config: Config = { host: '', port: 10023, faders: [] };
+let config: Config = {
+    host: '',
+    port: 10023,
+    faders: [],
+    softUnitySnap: true,
+};
 
 try {
     const saved: unknown = JSON.parse(readFileSync(file, 'utf8'));
@@ -61,7 +71,7 @@ try {
         throw new Error('Invalid saved configuration');
     }
 
-    config = saved;
+    config = { ...saved, softUnitySnap: saved.softUnitySnap ?? true };
 } catch (e: unknown) {
     if (!isRecord(e) || e.code !== 'ENOENT') {
         throw e;
@@ -169,6 +179,7 @@ function snapshot(): Snapshot {
         config: config.faders,
         states: Object.fromEntries(states),
         connected,
+        softUnitySnap: config.softUnitySnap,
     };
 }
 
@@ -383,6 +394,7 @@ app.put('/api/admin/config', admin, (q, r) => {
 
     if (
         !isConfig(b) ||
+        typeof b.softUnitySnap !== 'boolean' ||
         (b.host !== '' && isIP(b.host) !== 4) ||
         !Number.isInteger(b.port) ||
         b.port < 1 ||
@@ -419,6 +431,7 @@ app.put('/api/admin/config', admin, (q, r) => {
             max: f.max,
             locked: f.locked,
         })),
+        softUnitySnap: b.softUnitySnap,
     };
 
     try {

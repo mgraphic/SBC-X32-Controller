@@ -10,6 +10,10 @@
     } @else if (draft) {
         <label>Mixer IPv4 <input [(ngModel)]="draft.host" /></label>
         <label>Port <input type="number" [(ngModel)]="draft.port" /></label>
+        <label>
+            <input type="checkbox" [(ngModel)]="draft.softUnitySnap" />
+            Soft unity snap (0 dB)
+        </label>
         <button (click)="load()">Refresh labels / reload saved settings</button>
         <select [(ngModel)]="selected">
             <option value="">Select control</option>
