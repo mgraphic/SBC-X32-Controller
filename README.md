@@ -8,15 +8,15 @@ A browser-based controller for selected X32 mixer faders and mutes. Run it on a 
 
 The mixer view shows the controls you have assigned:
 
-![Mixer view showing Lobby matrix, Overflow bus, and a muted Overflow Mic on channel 32 with signal](docs/screenshots/mixer.png)
+![Mixer view showing Lobby and Cry Room matrices, Overflow bus, and a muted Overflow Mic on channel 32 with signal](docs/screenshots/mixer.png)
 
 Use **Settings** to log in and configure the mixer:
 
-![Settings login above the Lobby, Overflow, and muted Overflow Mic faders](docs/screenshots/settings.png)
+![Settings login above the Lobby, Cry Room, Overflow, and muted Overflow Mic faders](docs/screenshots/settings.png)
 
 After logging in, configure the mixer connection and assigned controls:
 
-![Configuration form with an example mixer address and Lobby, Overflow, and Overflow Mic controls](docs/screenshots/configuration.png)
+![Configuration form showing the Cry Room matrix with a −10 dB maximum alongside the other example controls](docs/screenshots/configuration.png)
 
 These screenshots use simulated mixer data and an example address. A new installation starts with no assigned controls.
 
