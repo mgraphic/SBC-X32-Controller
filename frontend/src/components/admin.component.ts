@@ -1,4 +1,11 @@
-import { ChangeDetectorRef, Component, inject } from '@angular/core';
+import {
+    ChangeDetectorRef,
+    Component,
+    computed,
+    inject,
+    input,
+    signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import type {
     AdminConfigResponse,
@@ -21,7 +28,13 @@ export class AdminComponent {
     token = '';
     password = '';
     draft: Config | null = null;
-    catalog: CatalogEntry[] = [];
+    catalogUpdate = input<CatalogEntry[]>([]);
+    private readonly loadedCatalog = signal<CatalogEntry[]>([]);
+    catalog = computed(() =>
+        this.catalogUpdate().length
+            ? this.catalogUpdate()
+            : this.loadedCatalog(),
+    );
     selected = '';
     message = '';
     db = db;
@@ -80,7 +93,7 @@ export class AdminComponent {
         try {
             const r = await this.request('admin/config');
             this.draft = r.config;
-            this.catalog = r.catalog;
+            this.loadedCatalog.set(r.catalog);
             this.message = '';
         } catch (e) {
             this.message = String(e);
@@ -90,7 +103,7 @@ export class AdminComponent {
     }
 
     label(id: string) {
-        return this.catalog.find((c) => c.id === id)?.label || id;
+        return this.catalog().find((c) => c.id === id)?.label || id;
     }
 
     add() {

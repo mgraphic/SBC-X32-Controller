@@ -3,6 +3,7 @@ import { io, type Socket } from 'socket.io-client';
 import type {
     ClientToServerEvents,
     Command,
+    CatalogEntry,
     Fader,
     FaderState,
     ServerToClientEvents,
@@ -20,6 +21,7 @@ export class ControllerComponent {
     socket: Socket<ServerToClientEvents, ClientToServerEvents> = io();
     online = signal(false);
     faders = signal<Fader[]>([]);
+    catalog = signal<CatalogEntry[]>([]);
     state = signal<Record<string, FaderState>>({});
     meters = signal<Record<string, number | null>>({});
     softUnitySnap = true;
@@ -57,6 +59,7 @@ export class ControllerComponent {
         this.socket.on('state', (s) =>
             this.state.update((old) => ({ ...old, [s.id]: s })),
         );
+        this.socket.on('catalog', (catalog) => this.catalog.set(catalog));
         this.socket.on('meters', (levels) => {
             if (this.online()) {
                 this.meters.update((old) => ({ ...old, ...levels }));

@@ -17,7 +17,7 @@
         <button (click)="load()">Refresh labels / reload saved settings</button>
         <select [(ngModel)]="selected">
             <option value="">Select control</option>
-            @for (c of catalog; track c.id) {
+            @for (c of catalog(); track c.id) {
                 <option [value]="c.id">{{ c.id }} — {{ c.label }}</option>
             }
         </select>

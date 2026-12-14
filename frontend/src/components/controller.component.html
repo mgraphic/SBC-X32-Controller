@@ -5,7 +5,7 @@
     }}</span>
     <button (click)="admin = !admin">⚙ Settings</button>
 </header>
-<app-admin [hidden]="!admin" />
+<app-admin [hidden]="!admin" [catalogUpdate]="catalog()" />
 <main>
     @for (f of faders(); track f.controlId) {
         @let meterLevel = meterPercent(f.controlId);

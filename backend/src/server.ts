@@ -14,6 +14,7 @@ import { decodeMeters, meterBanks, meterIndices } from './meters.js';
 import type { MeterBank } from './meters.js';
 import type {
     AdminConfigResponse,
+    CatalogEntry,
     ClientToServerEvents,
     Config,
     Fader,
@@ -223,6 +224,13 @@ function names() {
         }
 }
 
+function currentCatalog(): CatalogEntry[] {
+    return catalog.map((c) => ({
+        ...c,
+        label: labels.get(c.id) || c.label,
+    }));
+}
+
 udp.on('ready', () => {
     ready = true;
 });
@@ -282,6 +290,7 @@ udp.on('message', (m, _t, info) => {
 
     if (m.address.endsWith('/config/name') && typeof v === 'string') {
         labels.set(c.id, v);
+        io.emit('catalog', currentCatalog());
         return;
     }
 
@@ -382,10 +391,7 @@ app.get('/api/admin/config', admin, (_q, r) => {
 
     r.json({
         config,
-        catalog: catalog.map((c) => ({
-            ...c,
-            label: labels.get(c.id) || c.label,
-        })),
+        catalog: currentCatalog(),
     } satisfies AdminConfigResponse);
 });
 
@@ -456,6 +462,7 @@ app.put('/api/admin/config', admin, (q, r) => {
 
 io.on('connection', (socket) => {
     socket.emit('snapshot', snapshot());
+    socket.emit('catalog', currentCatalog());
 
     let last = 0;
 
