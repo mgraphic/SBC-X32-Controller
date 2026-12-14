@@ -91,6 +91,17 @@ The first run asks for an admin password and confirmation. Choose a strong passw
 
 The script keeps existing secrets on later runs and will not ask for a new password. Keep the `.secrets/` and `data/` directories private and back them up securely; `.secrets/admin-password` contains the bootstrap password in plaintext.
 
+If upgrading from a version that stored data only inside the backend container, copy it before recreating the container. Stop the backend first, and back up any existing host `data/` files before copying, since files with the same names will be overwritten:
+
+```bash
+docker compose stop backend
+mkdir -p data
+docker compose cp backend:/app/data/. ./data/
+docker compose up -d --build
+```
+
+The host `data/` directory is ignored by Git and persists independently of the containers.
+
 ## 3. Find the computer's network IP address
 
 The **computer's IP** is for opening the app from another device. It is different from the **mixer's IP**, which you enter in Settings. Look for an IPv4 address such as `192.168.1.25` on the network connected to the mixer and your browser device; do not use `127.0.0.1` for access from another device.

@@ -15,7 +15,7 @@ services:
             context: .
             dockerfile: backend/Dockerfile
         ports: ['3000:3000']
-        volumes: ['./data:/data']
+        volumes: ['./data:/app/data']
         secrets: [auth_secret, admin_password]
         restart: unless-stopped
         networks:

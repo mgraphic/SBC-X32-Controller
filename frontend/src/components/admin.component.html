@@ -1,52 +1,113 @@
 <section>
     <h2>Settings</h2>
     @if (!token) {
-        <input
-            type="password"
-            [(ngModel)]="password"
-            placeholder="Admin password"
-        />
-        <button (click)="login()">Login</button>
+        <div class="login">
+            <label class="field">
+                Admin password
+                <input
+                    type="password"
+                    [(ngModel)]="password"
+                    placeholder="Admin password"
+                />
+            </label>
+            <button (click)="login()">Login</button>
+        </div>
     } @else if (draft) {
-        <label>Mixer IPv4 <input [(ngModel)]="draft.host" /></label>
-        <label>Port <input type="number" [(ngModel)]="draft.port" /></label>
-        <label>
-            <input type="checkbox" [(ngModel)]="draft.softUnitySnap" />
-            Soft unity snap (0 dB)
-        </label>
-        <button (click)="load()">Refresh labels / reload saved settings</button>
-        <select [(ngModel)]="selected">
-            <option value="">Select control</option>
-            @for (c of catalog(); track c.id) {
-                <option [value]="c.id">{{ c.id }} — {{ c.label }}</option>
-            }
-        </select>
-        <button (click)="add()">Add</button>
-        @for (f of draft.faders; track f.controlId; let i = $index) {
-            <article>
-                <b>{{ f.controlId }} · {{ label(f.controlId) }}</b>
-                <input [(ngModel)]="f.displayName" placeholder="Display name" />
-                <label>
-                    Maximum dB
-                    <input
-                        type="number"
-                        min="-90"
-                        max="10"
-                        [ngModel]="db(f.max)"
-                        (ngModelChange)="f.max = fromDb($event)"
-                    />
+        <div class="settings-group">
+            <h3>Mixer</h3>
+            <div class="mixer-fields">
+                <label class="field">
+                    Mixer IPv4
+                    <input [(ngModel)]="draft.host" />
                 </label>
-                <label
-                    ><input type="checkbox" [(ngModel)]="f.locked" />
-                    Locked</label
-                >
-                <button (click)="move(i, -1)">↑</button>
-                <button (click)="move(i, 1)">↓</button>
-                <button (click)="draft.faders.splice(i, 1)">Remove</button>
-            </article>
-        }
-        <button (click)="save()">Save configuration</button>
-        <button (click)="token = ''; draft = null">Logout</button>
+                <label class="field">
+                    Port
+                    <input type="number" [(ngModel)]="draft.port" />
+                </label>
+            </div>
+            <label class="checkbox">
+                <input type="checkbox" [(ngModel)]="draft.softUnitySnap" />
+                Soft unity snap (0 dB)
+            </label>
+            <div class="actions">
+                <button (click)="load()">
+                    Refresh labels / reload saved settings
+                </button>
+            </div>
+        </div>
+
+        <div class="settings-group">
+            <h3>Controls</h3>
+            <div class="add-control">
+                <label class="field">
+                    Control
+                    <select [(ngModel)]="selected">
+                        <option value="">Select control</option>
+                        @for (c of catalog(); track c.id) {
+                            <option [value]="c.id">
+                                {{ c.id }} — {{ c.label }}
+                            </option>
+                        }
+                    </select>
+                </label>
+                <button (click)="add()">Add</button>
+            </div>
+            <div class="faders">
+                @for (f of draft.faders; track f.controlId; let i = $index) {
+                    <article>
+                        <b>{{ f.controlId }} · {{ label(f.controlId) }}</b>
+                        <div class="fader-fields">
+                            <label class="field">
+                                Display name
+                                <input
+                                    [(ngModel)]="f.displayName"
+                                    placeholder="Display name"
+                                />
+                            </label>
+                            <label class="field">
+                                Maximum dB
+                                <input
+                                    type="number"
+                                    min="-90"
+                                    max="10"
+                                    [ngModel]="db(f.max)"
+                                    (ngModelChange)="f.max = fromDb($event)"
+                                />
+                            </label>
+                            <label class="checkbox">
+                                <input type="checkbox" [(ngModel)]="f.locked" />
+                                Locked
+                            </label>
+                            <div class="actions">
+                                <button
+                                    (click)="move(i, -1)"
+                                    [attr.aria-label]="
+                                        'Move ' + f.controlId + ' up'
+                                    "
+                                >
+                                    ↑
+                                </button>
+                                <button
+                                    (click)="move(i, 1)"
+                                    [attr.aria-label]="
+                                        'Move ' + f.controlId + ' down'
+                                    "
+                                >
+                                    ↓
+                                </button>
+                                <button (click)="draft.faders.splice(i, 1)">
+                                    Remove
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                }
+            </div>
+        </div>
+        <div class="actions">
+            <button (click)="save()">Save configuration</button>
+            <button (click)="token = ''; draft = null">Logout</button>
+        </div>
     }
     <p>{{ message }}</p>
 </section>
