@@ -115,6 +115,7 @@ export class ControllerComponent {
         if (Math.abs(v - 0.75) < 0.012) v = 0.75;
         v = Math.min(v, f.max);
         el.value = String(v);
+        el.style.setProperty('--fader-position', String(v));
         if (final || Date.now() - this.last > 35) {
             this.last = Date.now();
             this.command({ id: f.controlId, kind: 'fader', value: v });

@@ -29,6 +29,7 @@
                     step="0.001"
                     [attr.aria-label]="f.displayName + ' fader'"
                     [value]="state()[f.controlId]?.value ?? 0"
+                    [style.--fader-position]="state()[f.controlId]?.value ?? 0"
                     [disabled]="
                         !online() ||
                         f.locked ||
