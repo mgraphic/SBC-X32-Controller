@@ -4,11 +4,7 @@
         <div class="login">
             <label class="field">
                 Admin password
-                <input
-                    type="password"
-                    [(ngModel)]="password"
-                    placeholder="Admin password"
-                />
+                <input type="password" [(ngModel)]="password" placeholder="Admin password" />
             </label>
             <button (click)="login()">Login</button>
         </div>
@@ -30,9 +26,7 @@
                 Soft unity snap (0 dB)
             </label>
             <div class="actions">
-                <button (click)="load()">
-                    Refresh labels / reload saved settings
-                </button>
+                <button (click)="load()">Refresh labels / reload saved settings</button>
             </div>
         </div>
 
@@ -44,9 +38,7 @@
                     <select [(ngModel)]="selected">
                         <option value="">Select control</option>
                         @for (c of catalog(); track c.id) {
-                            <option [value]="c.id">
-                                {{ c.id }} — {{ c.label }}
-                            </option>
+                            <option [value]="c.id">{{ c.id }} — {{ c.label }}</option>
                         }
                     </select>
                 </label>
@@ -59,10 +51,7 @@
                         <div class="fader-fields">
                             <label class="field">
                                 Display name
-                                <input
-                                    [(ngModel)]="f.displayName"
-                                    placeholder="Display name"
-                                />
+                                <input [(ngModel)]="f.displayName" placeholder="Display name" />
                             </label>
                             <label class="field">
                                 Maximum dB
@@ -81,23 +70,17 @@
                             <div class="actions">
                                 <button
                                     (click)="move(i, -1)"
-                                    [attr.aria-label]="
-                                        'Move ' + f.controlId + ' up'
-                                    "
+                                    [attr.aria-label]="'Move ' + f.controlId + ' up'"
                                 >
                                     ↑
                                 </button>
                                 <button
                                     (click)="move(i, 1)"
-                                    [attr.aria-label]="
-                                        'Move ' + f.controlId + ' down'
-                                    "
+                                    [attr.aria-label]="'Move ' + f.controlId + ' down'"
                                 >
                                     ↓
                                 </button>
-                                <button (click)="draft.faders.splice(i, 1)">
-                                    Remove
-                                </button>
+                                <button (click)="draft.faders.splice(i, 1)">Remove</button>
                             </div>
                         </div>
                     </article>

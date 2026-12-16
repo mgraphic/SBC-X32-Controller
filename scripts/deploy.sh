@@ -34,7 +34,7 @@ if [[ ! -f frontend/branding.local ]]; then
  read -r app_name
  printf 'Home-screen name [SBC Audio]: '
  read -r app_short_name
- branding_tmp=$(mktemp frontend/branding.local.XXXXXX)
+ branding_tmp=$(mktemp frontend/branding.local.temp)
  trap 'rm -f "$branding_tmp"' EXIT
  printf '%s\n' "$app_header" "$app_title" "$app_name" "$app_short_name" > "$branding_tmp"
  mv "$branding_tmp" frontend/branding.local

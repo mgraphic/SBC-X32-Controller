@@ -19,16 +19,25 @@ import { appName } from '../branding';
     styleUrl: './controller.component.css',
 })
 export class ControllerComponent {
-    readonly appName = appName;
-    socket: Socket<ServerToClientEvents, ClientToServerEvents> = io();
-    online = signal(false);
-    faders = signal<Fader[]>([]);
-    catalog = signal<CatalogEntry[]>([]);
-    state = signal<Record<string, FaderState>>({});
-    meters = signal<Record<string, number | null>>({});
-    softUnitySnap = true;
-    readonly meterSegments = Array.from({ length: 20 }, (_, i) => i);
-    readonly faderMarks = [
+    public readonly appName = appName;
+
+    public socket: Socket<ServerToClientEvents, ClientToServerEvents> = io();
+
+    public online = signal(false);
+
+    public faders = signal<Fader[]>([]);
+
+    public catalog = signal<CatalogEntry[]>([]);
+
+    public state = signal<Record<string, FaderState>>({});
+
+    public meters = signal<Record<string, number | null>>({});
+
+    public softUnitySnap = true;
+
+    public readonly meterSegments = Array.from({ length: 20 }, (_, i) => i);
+
+    public readonly faderMarks = [
         { label: '10', position: fromDb(10) * 100 },
         { label: '5', position: fromDb(5) * 100 },
         { label: '0', position: fromDb(0) * 100 },
@@ -41,11 +50,16 @@ export class ControllerComponent {
         { label: '−60', position: fromDb(-60) * 100 },
         { label: '−∞', position: 0 },
     ];
-    notice = signal('');
-    noticeClass = signal('');
-    admin = false;
-    last = 0;
-    noticeTimeout: ReturnType<typeof setTimeout> | null = null;
+
+    public notice = signal('');
+
+    public noticeClass = signal('');
+
+    public admin = false;
+
+    public last = 0;
+
+    public noticeTimeout: ReturnType<typeof setTimeout> | null = null;
 
     constructor() {
         this.socket.on('snapshot', (s) => {
@@ -58,9 +72,7 @@ export class ControllerComponent {
                 this.meters.set({});
             }
         });
-        this.socket.on('state', (s) =>
-            this.state.update((old) => ({ ...old, [s.id]: s })),
-        );
+        this.socket.on('state', (s) => this.state.update((old) => ({ ...old, [s.id]: s })));
         this.socket.on('catalog', (catalog) => this.catalog.set(catalog));
         this.socket.on('meters', (levels) => {
             if (this.online()) {
@@ -74,35 +86,30 @@ export class ControllerComponent {
         });
     }
 
-    meterPercent(id: string): number {
+    public meterPercent(id: string): number {
         const value = this.meters()[id];
 
         if (value == null || value <= 0) {
             return 0;
         }
 
-        return Math.max(
-            0,
-            Math.min(100, ((20 * Math.log10(value) + 60) / 60) * 100),
-        );
+        return Math.max(0, Math.min(100, ((20 * Math.log10(value) + 60) / 60) * 100));
     }
 
-    level(id: string) {
+    public level(id: string) {
         const v = this.state()[id]?.value;
-        return v === undefined
-            ? '—'
-            : v === 0
-              ? '−∞ dB'
-              : db(v).toFixed(1) + ' dB';
+
+        return v === undefined ? '—' : v === 0 ? '−∞ dB' : db(v).toFixed(1) + ' dB';
     }
 
-    command(p: Command) {
+    public command(p: Command) {
         if (this.online() && this.socket.connected)
             this.socket.volatile.emit('command', p, (ok: boolean) => {
                 if (!ok) {
                     if (this.noticeTimeout) {
                         clearTimeout(this.noticeTimeout);
                     }
+
                     this.notice.set('Command rejected');
                     this.noticeClass.set('');
                     this.noticeTimeout = setTimeout(() => {
@@ -116,20 +123,21 @@ export class ControllerComponent {
             });
     }
 
-    drag(f: Fader, e: Event, final: boolean) {
+    public drag(f: Fader, e: Event, final: boolean) {
         const el = e.target as HTMLInputElement;
         let v = Number(el.value);
         if (this.softUnitySnap && Math.abs(v - 0.75) < 0.012) v = 0.75;
         v = Math.min(v, f.max);
         el.value = String(v);
         el.style.setProperty('--fader-position', String(v));
+
         if (final || Date.now() - this.last > 35) {
             this.last = Date.now();
             this.command({ id: f.controlId, kind: 'fader', value: v });
         }
     }
 
-    mute(f: Fader) {
+    public mute(f: Fader) {
         if (
             f.controlId.startsWith('main') &&
             !this.state()[f.controlId]?.muted &&

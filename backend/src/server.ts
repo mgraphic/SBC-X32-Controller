@@ -39,8 +39,7 @@ function isFader(value: unknown): value is Fader {
     );
 }
 
-type SavedConfig = Omit<Config, 'softUnitySnap'> &
-    Partial<Pick<Config, 'softUnitySnap'>>;
+type SavedConfig = Omit<Config, 'softUnitySnap'> & Partial<Pick<Config, 'softUnitySnap'>>;
 
 function isConfig(value: unknown): value is SavedConfig {
     return (
@@ -49,8 +48,7 @@ function isConfig(value: unknown): value is SavedConfig {
         typeof value.port === 'number' &&
         Array.isArray(value.faders) &&
         value.faders.every(isFader) &&
-        (value.softUnitySnap === undefined ||
-            typeof value.softUnitySnap === 'boolean')
+        (value.softUnitySnap === undefined || typeof value.softUnitySnap === 'boolean')
     );
 }
 
@@ -128,11 +126,7 @@ try {
 
 const verifier: unknown = JSON.parse(decipher.untokenize(credential));
 
-if (
-    !isRecord(verifier) ||
-    typeof verifier.salt !== 'string' ||
-    typeof verifier.hash !== 'string'
-) {
+if (!isRecord(verifier) || typeof verifier.salt !== 'string' || typeof verifier.hash !== 'string') {
     throw new Error('Invalid credential');
 }
 
@@ -198,9 +192,7 @@ function query() {
 
 function subscribeMeters() {
     for (const bank of meterBanks) {
-        if (
-            config.faders.some((f) => meterIndices(f.controlId)?.bank === bank)
-        ) {
+        if (config.faders.some((f) => meterIndices(f.controlId)?.bank === bank)) {
             send('/meters', [
                 { type: 's', value: bank },
                 { type: 'i', value: 2 },
@@ -247,9 +239,7 @@ udp.on('message', (m, _t, info) => {
         const arg = m.args?.[0];
         const levels = decodeMeters(
             bank,
-            arg && !Array.isArray(arg) && arg.type === 'b'
-                ? arg.value
-                : undefined,
+            arg && !Array.isArray(arg) && arg.type === 'b' ? arg.value : undefined,
             config.faders,
         );
 
@@ -291,6 +281,7 @@ udp.on('message', (m, _t, info) => {
     if (m.address.endsWith('/config/name') && typeof v === 'string') {
         labels.set(c.id, v);
         io.emit('catalog', currentCatalog());
+
         return;
     }
 
@@ -300,12 +291,7 @@ udp.on('message', (m, _t, info) => {
 
     const s = states.get(c.id) || {};
 
-    if (
-        m.address.endsWith('/mix/fader') &&
-        typeof v === 'number' &&
-        v >= 0 &&
-        v <= 1
-    ) {
+    if (m.address.endsWith('/mix/fader') && typeof v === 'number' && v >= 0 && v <= 1) {
         s.value = v;
     } else if (m.address.endsWith('/mix/on') && (v === 0 || v === 1)) {
         s.muted = v === 0;
@@ -325,6 +311,7 @@ const statusInterval = setInterval(() => {
 
     if (next !== connected) {
         connected = next;
+
         if (next) {
             send('/xremote');
             query();
@@ -343,6 +330,7 @@ const queryInterval = setInterval(() => {
     query();
     subscribeMeters();
 }, 4000);
+
 const admin: RequestHandler = (req, res, next) => {
     const token = req.headers.authorization?.replace(/^Bearer /, '');
 
@@ -364,6 +352,7 @@ app.post('/api/auth/login', (q, r) => {
         a = { count: 0, until: Date.now() + 60000 };
         attempts.set(ip, a);
     }
+
     if (++a.count > 5) {
         return r.sendStatus(429);
     }
@@ -445,6 +434,7 @@ app.put('/api/admin/config', admin, (q, r) => {
         renameSync(file + '.tmp', file);
     } catch (error) {
         console.error('Failed to save configuration', error);
+
         return r.sendStatus(500);
     }
 
@@ -489,14 +479,10 @@ io.on('connection', (socket) => {
         ) {
             if (Date.now() - last < 15) return reply(false);
             last = Date.now();
-            send(c.address + '/mix/fader', [
-                { type: 'f', value: Math.min(f.max, p.value) },
-            ]);
+            send(c.address + '/mix/fader', [{ type: 'f', value: Math.min(f.max, p.value) }]);
             send(c.address + '/mix/fader');
         } else if (p.kind === 'mute' && typeof p.value === 'boolean') {
-            send(c.address + '/mix/on', [
-                { type: 'i', value: p.value ? 0 : 1 },
-            ]);
+            send(c.address + '/mix/on', [{ type: 'i', value: p.value ? 0 : 1 }]);
             send(c.address + '/mix/on');
         } else {
             return reply(false);

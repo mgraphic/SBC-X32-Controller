@@ -1,0 +1,16 @@
+{
+    "name": "sbc-x32-controller-tools",
+    "private": true,
+    "scripts": {
+        "format": "prettier --write . && eslint . --fix",
+        "format:check": "prettier --check . && eslint .",
+        "lint:spacing": "eslint ."
+    },
+    "devDependencies": {
+        "@stylistic/eslint-plugin": "6.1.0",
+        "eslint": "10.17.0",
+        "prettier": "3.10.3",
+        "typescript": "6.0.3",
+        "typescript-eslint": "8.76.0"
+    }
+}

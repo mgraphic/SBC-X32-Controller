@@ -10,10 +10,7 @@ const udp = new osc.UDPPort({
     metadata: true,
 });
 const values = new Map<string, OscArgument>();
-const clients = new Map<
-    string,
-    { address: string; port: number; expires: number }
->();
+const clients = new Map<string, { address: string; port: number; expires: number }>();
 const meterClients = new Map<
     string,
     {
@@ -42,20 +39,20 @@ udp.on('message', (m, _t, i) => {
             ...i,
             expires: Date.now() + 10000,
         });
+
         return;
     }
 
     if (m.address === '/info') {
         send('/info', [{ type: 's', value: 'Mock X32' }]);
+
         return;
     }
 
     if (m.address === '/meters') {
         const arg = m.args?.[0];
-        const bank =
-            arg && !Array.isArray(arg) && arg.type === 's'
-                ? arg.value
-                : undefined;
+        const bank = arg && !Array.isArray(arg) && arg.type === 's' ? arg.value : undefined;
+
         if (bank === '/meters/0' || bank === '/meters/2') {
             meterClients.set(`${i.address}:${i.port}:${bank}`, {
                 address: i.address,
@@ -64,6 +61,7 @@ udp.on('message', (m, _t, i) => {
                 expires: Date.now() + 10000,
             });
         }
+
         return;
     }
 
@@ -75,8 +73,7 @@ udp.on('message', (m, _t, i) => {
 
     if (m.args?.length) {
         values.set(m.address, m.args[0]);
-        for (const c of clients.values())
-            if (c.expires > Date.now()) send(m.address, m.args, c);
+        for (const c of clients.values()) if (c.expires > Date.now()) send(m.address, m.args, c);
     } else {
         send(m.address, [current]);
     }
@@ -102,10 +99,7 @@ setInterval(() => {
             const on = values.get(c.address + '/mix/on');
             const fader = values.get(c.address + '/mix/fader');
             const outputGain =
-                bank === '/meters/2' &&
-                on &&
-                !Array.isArray(on) &&
-                on.value === 0
+                bank === '/meters/2' && on && !Array.isArray(on) && on.value === 0
                     ? 0
                     : bank === '/meters/2' &&
                         fader &&
@@ -113,10 +107,7 @@ setInterval(() => {
                         typeof fader.value === 'number'
                       ? fader.value / 0.75
                       : 1;
-            const db =
-                -30 +
-                18 * Math.sin(now / 1700 + index * 1.7) +
-                12 * Math.random();
+            const db = -30 + 18 * Math.sin(now / 1700 + index * 1.7) + 12 * Math.random();
 
             for (const i of mapping.indices) {
                 blob.writeFloatLE(
@@ -125,8 +116,10 @@ setInterval(() => {
                 );
             }
         }
+
         blobs.set(bank, blob);
     }
+
     for (const [key, client] of meterClients) {
         if (client.expires <= now) {
             meterClients.delete(key);

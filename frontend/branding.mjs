@@ -2,18 +2,24 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 if (existsSync('branding.local')) {
     const lines = readFileSync('branding.local', 'utf8').split('\n');
+
     if (lines.length !== 5 || lines[4] !== '') {
         throw new Error('branding.local must contain four lines ending with a newline');
     }
 
     const [header, title, name, shortName] = lines;
     const escapeHtml = (value) =>
-        value.replaceAll('&', '&amp;').replaceAll('<', '&lt;')
-            .replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+        value
+            .replaceAll('&', '&amp;')
+            .replaceAll('<', '&lt;')
+            .replaceAll('>', '&gt;')
+            .replaceAll('"', '&quot;');
+
     const replaceRequired = (text, pattern, replacement) => {
         if (!pattern.test(text)) {
             throw new Error(`Could not find branding target: ${pattern}`);
         }
+
         return text.replace(pattern, () => replacement);
     };
 
@@ -24,9 +30,15 @@ if (existsSync('branding.local')) {
     if (title || shortName) {
         const path = 'src/index.html';
         let html = readFileSync(path, 'utf8');
+
         if (title) {
-            html = replaceRequired(html, /<title>[^<]*<\/title>/, `<title>${escapeHtml(title)}</title>`);
+            html = replaceRequired(
+                html,
+                /<title>[^<]*<\/title>/,
+                `<title>${escapeHtml(title)}</title>`,
+            );
         }
+
         if (shortName) {
             html = replaceRequired(
                 html,
@@ -34,6 +46,7 @@ if (existsSync('branding.local')) {
                 `<meta name="apple-mobile-web-app-title" content="${escapeHtml(shortName)}" />`,
             );
         }
+
         writeFileSync(path, html);
     }
 

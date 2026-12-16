@@ -4,13 +4,12 @@ export type MeterBank = '/meters/0' | '/meters/2';
 
 export const meterBanks: MeterBank[] = ['/meters/0', '/meters/2'];
 
-export function meterIndices(
-    id: string,
-): { bank: MeterBank; indices: number[] } | undefined {
+export function meterIndices(id: string): { bank: MeterBank; indices: number[] } | undefined {
     const match = /^(channel|aux|bus|matrix)-(\d{2})$/.exec(id);
 
     if (match) {
         const n = Number(match[2]) - 1;
+
         if (match[1] === 'channel' && n >= 0 && n < 32) {
             return { bank: '/meters/0', indices: [n] };
         }
@@ -65,13 +64,9 @@ export function decodeMeters(
             continue;
         }
 
-        const values = mapping.indices.map((i) =>
-            data.getFloat32(4 + i * 4, true),
-        );
+        const values = mapping.indices.map((i) => data.getFloat32(4 + i * 4, true));
 
-        result[fader.controlId] = values.every(
-            (v) => Number.isFinite(v) && v >= 0,
-        )
+        result[fader.controlId] = values.every((v) => Number.isFinite(v) && v >= 0)
             ? Math.max(...values)
             : null;
     }

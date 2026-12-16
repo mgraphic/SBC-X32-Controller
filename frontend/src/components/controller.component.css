@@ -80,11 +80,7 @@ output {
     position: absolute;
     inset: 0 0 -1px auto;
     width: 6px;
-    background: repeating-linear-gradient(
-        to bottom,
-        #eee 0 1px,
-        transparent 1px 2.5%
-    );
+    background: repeating-linear-gradient(to bottom, #eee 0 1px, transparent 1px 2.5%);
 }
 
 .ticks span {

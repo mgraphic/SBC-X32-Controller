@@ -1,8 +1,6 @@
 <header>
     <strong>{{ appName }}</strong>
-    <span [class.online]="online()">{{
-        online() ? '● Connected' : '● Disconnected'
-    }}</span>
+    <span [class.online]="online()">{{ online() ? '● Connected' : '● Disconnected' }}</span>
     <button (click)="admin = !admin">⚙ Settings</button>
 </header>
 <app-admin [hidden]="!admin" [catalogUpdate]="catalog()" />
@@ -16,9 +14,7 @@
             <div class="track">
                 <div class="ticks" aria-hidden="true">
                     @for (mark of faderMarks; track mark.label) {
-                        <span [style.bottom.%]="mark.position">{{
-                            mark.label
-                        }}</span>
+                        <span [style.bottom.%]="mark.position">{{ mark.label }}</span>
                     }
                 </div>
                 <input
@@ -30,11 +26,7 @@
                     [attr.aria-label]="f.displayName + ' fader'"
                     [value]="state()[f.controlId]?.value ?? 0"
                     [style.--fader-position]="state()[f.controlId]?.value ?? 0"
-                    [disabled]="
-                        !online() ||
-                        f.locked ||
-                        state()[f.controlId]?.value === undefined
-                    "
+                    [disabled]="!online() || f.locked || state()[f.controlId]?.value === undefined"
                     (input)="drag(f, $event, false)"
                     (change)="drag(f, $event, true)"
                 />
@@ -66,11 +58,7 @@
             <button
                 class="mute"
                 [class.muted]="state()[f.controlId]?.muted"
-                [disabled]="
-                    !online() ||
-                    f.locked ||
-                    state()[f.controlId]?.muted === undefined
-                "
+                [disabled]="!online() || f.locked || state()[f.controlId]?.muted === undefined"
                 (click)="mute(f)"
             >
                 {{ state()[f.controlId]?.muted ? 'MUTED' : 'MUTE' }}

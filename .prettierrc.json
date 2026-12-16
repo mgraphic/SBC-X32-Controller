@@ -1,0 +1,22 @@
+{
+    "printWidth": 100,
+    "tabWidth": 4,
+    "useTabs": false,
+    "semi": true,
+    "singleQuote": true,
+    "trailingComma": "all",
+    "endOfLine": "lf",
+    "arrowParens": "always",
+    "bracketSpacing": true,
+    "bracketSameLine": false,
+    "htmlWhitespaceSensitivity": "css",
+    "proseWrap": "preserve",
+    "overrides": [
+        {
+            "files": ["package-lock.json", "**/package-lock.json"],
+            "options": {
+                "tabWidth": 2
+            }
+        }
+    ]
+}

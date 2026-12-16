@@ -31,8 +31,7 @@ export interface Snapshot {
 }
 
 export type Command =
-    | { id: string; kind: 'fader'; value: number }
-    | { id: string; kind: 'mute'; value: boolean };
+    { id: string; kind: 'fader'; value: number } | { id: string; kind: 'mute'; value: boolean };
 
 export interface ServerToClientEvents {
     snapshot: (snapshot: Snapshot) => void;

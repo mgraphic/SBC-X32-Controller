@@ -40,12 +40,12 @@ Choose the section for your computer. You do not need to install Node.js locally
 1. Download and install [Docker Desktop for Mac](https://docs.docker.com/desktop/setup/install/mac-install/). Open Docker Desktop and wait for it to finish starting.
 2. Open **Terminal** and check the tools:
 
-   ```bash
-   git --version
-   docker compose version
-   ```
+    ```bash
+    git --version
+    docker compose version
+    ```
 
-   If macOS prompts you to install developer command-line tools for Git, follow the prompt.
+    If macOS prompts you to install developer command-line tools for Git, follow the prompt.
 
 ### Windows
 
@@ -53,27 +53,28 @@ These instructions use Ubuntu in Windows Subsystem for Linux (WSL), because the 
 
 1. Open **PowerShell as administrator** and install WSL and Ubuntu:
 
-   ```powershell
-   wsl --install -d Ubuntu
-   ```
+    ```powershell
+    wsl --install -d Ubuntu
+    ```
 
-   Restart if prompted, then open **Ubuntu** from the Start menu and finish creating its Linux username and password. See [Microsoft's WSL installation guide](https://learn.microsoft.com/en-us/windows/wsl/install) if needed.
+    Restart if prompted, then open **Ubuntu** from the Start menu and finish creating its Linux username and password. See [Microsoft's WSL installation guide](https://learn.microsoft.com/en-us/windows/wsl/install) if needed.
+
 2. Download and install [Docker Desktop for Windows](https://docs.docker.com/desktop/setup/install/windows-install/). Start it, enable the WSL 2 engine, and enable integration for Ubuntu under **Settings > Resources > WSL Integration**. See [Docker's WSL integration guide](https://docs.docker.com/desktop/features/wsl/).
 3. In the **Ubuntu** terminal, install Git:
 
-   ```bash
-   sudo apt update
-   sudo apt install -y git
-   ```
+    ```bash
+    sudo apt update
+    sudo apt install -y git
+    ```
 
 4. Check the tools in Ubuntu:
 
-   ```bash
-   git --version
-   docker compose version
-   ```
+    ```bash
+    git --version
+    docker compose version
+    ```
 
-   If the Docker command fails, make sure Docker Desktop is running and Ubuntu integration is enabled.
+    If the Docker command fails, make sure Docker Desktop is running and Ubuntu integration is enabled.
 
 ## 2. Download and start the app
 
@@ -165,11 +166,11 @@ On iPadOS 16 and later, page and fader-strip overscroll are suppressed while nor
 
 The mixer controls and their display names can be changed in **Settings** without editing code; save the configuration when finished. To change the app's names, rerun the installation prompts as described above. For other appearance changes, edit the following files in your local repository:
 
-| What to customize | Where to edit |
-| --- | --- |
-| Mixer header, browser title, app and home-screen names | The deployment prompts configure these in `frontend/branding.local`. The home-screen name also sets the iOS web-app title when customized. Browsers may use different fields or allow a name to be entered when creating a shortcut. |
-| Home-screen icons | Replace [apple-touch-icon.png](frontend/src/apple-touch-icon.png) and/or [icon.svg](frontend/src/icon.svg). Keep the PNG at 192 × 192 pixels and update the manifest if you change icon filenames or sizes. |
-| Colors and styling | Edit page and common control styles in [styles.css](frontend/src/styles.css), mixer-specific styles in [controller.component.css](frontend/src/components/controller.component.css), and settings styles in [admin.component.css](frontend/src/components/admin.component.css). Browser theme colors are also set in `index.html` and the manifest. |
+| What to customize                                      | Where to edit                                                                                                                                                                                                                                                                                                                                       |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Mixer header, browser title, app and home-screen names | The deployment prompts configure these in `frontend/branding.local`. The home-screen name also sets the iOS web-app title when customized. Browsers may use different fields or allow a name to be entered when creating a shortcut.                                                                                                                |
+| Home-screen icons                                      | Replace [apple-touch-icon.png](frontend/src/apple-touch-icon.png) and/or [icon.svg](frontend/src/icon.svg). Keep the PNG at 192 × 192 pixels and update the manifest if you change icon filenames or sizes.                                                                                                                                         |
+| Colors and styling                                     | Edit page and common control styles in [styles.css](frontend/src/styles.css), mixer-specific styles in [controller.component.css](frontend/src/components/controller.component.css), and settings styles in [admin.component.css](frontend/src/components/admin.component.css). Browser theme colors are also set in `index.html` and the manifest. |
 
 For example, to change the page background, edit the `body` rule in `styles.css`:
 
@@ -206,14 +207,14 @@ The mock generates fluctuating simulated signal levels; bus, matrix and main met
 
 Run these commands from the project directory in Terminal or Ubuntu:
 
-| Task | Command |
-| --- | --- |
-| Check container status | `docker compose ps` |
-| View logs | `docker compose logs --tail=100` |
-| Stop the app | `docker compose down` |
-| Start again | `docker compose up -d` |
-| Rebuild after source changes | `docker compose up -d --build` |
-| Rebuild only the backend | `docker compose up -d --build backend` |
+| Task                         | Command                                |
+| ---------------------------- | -------------------------------------- |
+| Check container status       | `docker compose ps`                    |
+| View logs                    | `docker compose logs --tail=100`       |
+| Stop the app                 | `docker compose down`                  |
+| Start again                  | `docker compose up -d`                 |
+| Rebuild after source changes | `docker compose up -d --build`         |
+| Rebuild only the backend     | `docker compose up -d --build backend` |
 
 Stopping the app does not remove its configuration or secrets. If startup fails, check that Docker Desktop is running, ports `8080` and `3000` are available, and inspect the logs. If the mixer remains disconnected, check its IP and port, network reachability and UDP firewall rules; Docker Desktop networking can differ from a native Linux Docker host.
 

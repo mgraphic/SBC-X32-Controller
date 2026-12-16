@@ -10,9 +10,7 @@ bootstrapApplication(AppComponent, {
     ],
 })
     .then(() => {
-        const iosVersion = navigator.userAgent.match(
-            /(?:iPhone|iPad|iPod).*OS (\d+)[_.]/,
-        );
+        const iosVersion = navigator.userAgent.match(/(?:iPhone|iPad|iPod).*OS (\d+)[_.]/);
 
         if (!iosVersion || Number(iosVersion[1]) >= 17) {
             document.getElementById('browser-warning')?.remove();

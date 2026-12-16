@@ -8,13 +8,19 @@ import { spawnSync } from 'node:child_process';
 
 function runBranding(config) {
     const root = mkdtempSync(join(tmpdir(), 'x32-branding-test-'));
+
     try {
         cpSync(new URL('../src', import.meta.url), join(root, 'src'), { recursive: true });
         if (config !== undefined) writeFileSync(join(root, 'branding.local'), config);
-        const result = spawnSync(process.execPath, [fileURLToPath(new URL('../branding.mjs', import.meta.url))], {
-            cwd: root,
-            encoding: 'utf8',
-        });
+        const result = spawnSync(
+            process.execPath,
+            [fileURLToPath(new URL('../branding.mjs', import.meta.url))],
+            {
+                cwd: root,
+                encoding: 'utf8',
+            },
+        );
+
         return {
             result,
             header: readFileSync(join(root, 'src/branding.ts'), 'utf8'),

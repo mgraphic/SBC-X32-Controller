@@ -1,11 +1,4 @@
-import {
-    ChangeDetectorRef,
-    Component,
-    computed,
-    inject,
-    input,
-    signal,
-} from '@angular/core';
+import { ChangeDetectorRef, Component, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import type {
     AdminConfigResponse,
@@ -25,34 +18,34 @@ import { db, fromDb } from '../levels';
 })
 export class AdminComponent {
     private readonly changeDetector = inject(ChangeDetectorRef);
-    token = '';
-    password = '';
-    draft: Config | null = null;
-    catalogUpdate = input<CatalogEntry[]>([]);
+
+    public token = '';
+
+    public password = '';
+
+    public draft: Config | null = null;
+
+    public catalogUpdate = input<CatalogEntry[]>([]);
+
     private readonly loadedCatalog = signal<CatalogEntry[]>([]);
-    catalog = computed(() =>
-        this.catalogUpdate().length
-            ? this.catalogUpdate()
-            : this.loadedCatalog(),
+
+    public catalog = computed(() =>
+        this.catalogUpdate().length ? this.catalogUpdate() : this.loadedCatalog(),
     );
-    selected = '';
-    message = '';
-    db = db;
-    fromDb = fromDb;
 
-    request(
-        path: 'auth/login',
-        method: 'POST',
-        body: LoginRequest,
-    ): Promise<LoginResponse>;
-    request(path: 'admin/config', method?: 'GET'): Promise<AdminConfigResponse>;
-    request(
-        path: 'admin/config',
-        method: 'PUT',
-        body: Config,
-    ): Promise<SaveConfigResponse>;
+    public selected = '';
 
-    async request(
+    public message = '';
+
+    public db = db;
+
+    public fromDb = fromDb;
+
+    public request(path: 'auth/login', method: 'POST', body: LoginRequest): Promise<LoginResponse>;
+    public request(path: 'admin/config', method?: 'GET'): Promise<AdminConfigResponse>;
+    public request(path: 'admin/config', method: 'PUT', body: Config): Promise<SaveConfigResponse>;
+
+    public async request(
         path: string,
         method = 'GET',
         body?: LoginRequest | Config,
@@ -68,12 +61,10 @@ export class AdminComponent {
 
         if (!r.ok) throw Error('Request failed: ' + r.status);
 
-        return r.json() as Promise<
-            LoginResponse | AdminConfigResponse | SaveConfigResponse
-        >;
+        return r.json() as Promise<LoginResponse | AdminConfigResponse | SaveConfigResponse>;
     }
 
-    async login() {
+    public async login() {
         try {
             this.token = (
                 await this.request('auth/login', 'POST', {
@@ -89,7 +80,7 @@ export class AdminComponent {
         }
     }
 
-    async load() {
+    public async load() {
         try {
             const r = await this.request('admin/config');
             this.draft = r.config;
@@ -102,11 +93,11 @@ export class AdminComponent {
         }
     }
 
-    label(id: string) {
+    public label(id: string) {
         return this.catalog().find((c) => c.id === id)?.label || id;
     }
 
-    add() {
+    public add() {
         if (
             this.draft &&
             this.selected &&
@@ -120,13 +111,13 @@ export class AdminComponent {
             });
     }
 
-    move(i: number, d: number) {
+    public move(i: number, d: number) {
         if (!this.draft) return;
         const a = this.draft.faders;
         if (i + d >= 0 && i + d < a.length) [a[i], a[i + d]] = [a[i + d], a[i]];
     }
 
-    async save() {
+    public async save() {
         try {
             if (!this.draft) throw new Error('No configuration to save');
             await this.request('admin/config', 'PUT', this.draft);

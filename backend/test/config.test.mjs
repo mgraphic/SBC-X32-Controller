@@ -7,9 +7,11 @@ import { spawnSync } from 'node:child_process';
 
 function startWithConfig(config) {
     const directory = mkdtempSync(join(tmpdir(), 'x32-config-test-'));
+
     try {
         const path = join(directory, 'config.json');
         writeFileSync(path, JSON.stringify(config));
+
         return spawnSync(process.execPath, ['dist/server.js'], {
             cwd: new URL('..', import.meta.url),
             encoding: 'utf8',

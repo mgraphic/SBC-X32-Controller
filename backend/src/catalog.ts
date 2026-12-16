@@ -11,6 +11,7 @@ export const catalog: CatalogEntry[] = [
     ...groups.flatMap(([type, path, count]) =>
         Array.from({ length: count }, (_, i) => {
             const n = String(i + 1).padStart(2, '0');
+
             return {
                 id: `${type}-${n}`,
                 address: `/${path}/${n}`,
