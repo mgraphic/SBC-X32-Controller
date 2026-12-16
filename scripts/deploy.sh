@@ -17,7 +17,7 @@ if [[ ! -f .secrets/admin-password ]]; then
 fi
 if [[ ! -f .secrets/auth-secret ]]; then
  docker compose build secret-generator
- secret_tmp=$(mktemp .secrets/auth-secret.XXXXXX)
+ secret_tmp=$(mktemp .secrets/auth-secret.temp)
  trap 'rm -f "$secret_tmp"' EXIT
  docker compose run --rm --no-deps --no-TTY secret-generator > "$secret_tmp"
  if [[ ! $(<"$secret_tmp") =~ ^[[:xdigit:]]{64}$ ]]; then
@@ -27,5 +27,16 @@ if [[ ! -f .secrets/auth-secret ]]; then
  mv "$secret_tmp" .secrets/auth-secret
  trap - EXIT
 fi
+revision=$(git rev-parse --verify HEAD)
+deployed_revision=
+if [[ -f .secrets/deployed-revision ]]; then
+ deployed_revision=$(<.secrets/deployed-revision)
+fi
+if [[ "$revision" != "$deployed_revision" ]] && [[ -f data/admin.token || -n "$deployed_revision" ]]; then
+ docker compose stop backend
+ rm -f data/admin.token
+ docker compose up -d --build --wait backend
+fi
 docker compose up -d --build "$@"
+printf '%s\n' "$revision" > .secrets/deployed-revision
 echo 'Open http://SERVER-IP:8080'

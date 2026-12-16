@@ -91,6 +91,8 @@ The first run asks for an admin password and confirmation. Choose a strong passw
 
 The script keeps existing secrets on later runs and will not ask for a new password. Keep the `.secrets/` and `data/` directories private and back them up securely; `.secrets/admin-password` contains the bootstrap password in plaintext.
 
+To update an installation, run `git pull` followed by `bash scripts/deploy.sh`. After a new Git revision, the script stops the backend and removes the old admin token; the backend regenerates it at startup using the existing bootstrap password. The first run of this updated script also regenerates an existing token. Do not remove the bootstrap password.
+
 If upgrading from a version that stored data only inside the backend container, copy it before recreating the container. Stop the backend first, and back up any existing host `data/` files before copying, since files with the same names will be overwritten:
 
 ```bash
@@ -224,7 +226,7 @@ Backend and frontend TypeScript contracts shared across the API and socket conne
 ## Important limitations
 
 - HTTP is for isolated testing only. No external network exposure is recommended.
-- Authentication stores an encrypted salted scrypt verifier in `data/admin.token`. Changes to `backend/package.json` or the deployment secret invalidate it. Back up these files together, or deliberately remove `data/admin.token` while the service is stopped to regenerate it from the bootstrap password.
+- Authentication stores an encrypted salted scrypt verifier in `data/admin.token`. Changes to `backend/package.json` or the deployment secret invalidate it. The deployment script regenerates it after a Git update; for other changes, stop the backend and remove `data/admin.token` to regenerate it from the bootstrap password at startup.
 - The fader is a native range control with approximate ticks and unity snap. Controls are reordered with arrows, not drag-and-drop.
 - UDP delivery is not guaranteed. Periodic queries reconcile state, but commands are not confirmed by console acknowledgments. No offline commands are intentionally queued.
 - Maximum levels constrain app commands only, not physical console moves. Test mute, reconnect, labels, multiple browsers, and maximum/lock behavior before live use.
