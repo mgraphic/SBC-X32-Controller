@@ -162,6 +162,18 @@ The Angular frontend targets iPadOS 17 and later. A browser warning appears if t
 
 On iPadOS 16 and later, page and fader-strip overscroll are suppressed while normal scrolling remains available. Older iPadOS versions may still show the elastic scroll effect.
 
+## Run the backend locally for development
+
+From the repository root:
+
+```bash
+cd backend
+npm ci
+AUTH_SECRET_FILE=/path/to/auth-secret ADMIN_PASSWORD_FILE=/path/to/admin-password npm start
+```
+
+`npm start` builds the backend, then runs the API on port `3000` and the mock mixer on UDP port `10023`. Nodemon rebuilds and restarts the backend when its TypeScript source changes. Keep the local secret files private; `ADMIN_PASSWORD_FILE` is needed when bootstrapping a new admin token.
+
 ## Customize the app
 
 The mixer controls and their display names can be changed in **Settings** without editing code; save the configuration when finished. To change the app's names, rerun the installation prompts as described above. For other appearance changes, edit the following files in your local repository:

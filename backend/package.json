@@ -4,7 +4,10 @@
     "type": "module",
     "scripts": {
         "build": "tsc",
-        "start": "node dist/server.js",
+        "prestart": "npm run build",
+        "start": "concurrently -k \"npm:dev:server\" \"npm:dev:mock\"",
+        "dev:server": "nodemon --watch src --ext ts --exec \"npm run build && node dist/server.js\"",
+        "dev:mock": "nodemon --watch dist/mock.js dist/mock.js",
         "mock": "node dist/mock.js"
     },
     "dependencies": {
@@ -16,6 +19,8 @@
     "devDependencies": {
         "typescript": "~5.9.3",
         "@types/node": "^22",
-        "@types/express": "^5"
+        "@types/express": "^5",
+        "concurrently": "^10.1.0",
+        "nodemon": "^3.1.14"
     }
 }
