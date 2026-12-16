@@ -1,5 +1,6 @@
 import osc from 'osc';
 import type { OscArgument } from 'osc';
+import { Buffer } from 'node:buffer';
 import { catalog } from './catalog.js';
 import { meterBanks, meterIndices } from './meters.js';
 import type { MeterBank } from './meters.js';
