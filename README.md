@@ -246,3 +246,7 @@ Backend and frontend TypeScript contracts shared across the API and socket conne
 - UDP delivery is not guaranteed. Periodic queries reconcile state, but commands are not confirmed by console acknowledgments. No offline commands are intentionally queued.
 - Maximum levels constrain app commands only, not physical console moves. Test mute, reconnect, labels, multiple browsers, and maximum/lock behavior before live use.
 - Hardware and deployment behavior must be verified in your own environment; the mock does not simulate every firmware behavior.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
