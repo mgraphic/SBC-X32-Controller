@@ -10,6 +10,7 @@ import type {
 } from '../../../shared/models.js';
 import { AdminComponent } from './admin.component';
 import { db, fromDb } from '../levels';
+import { appName } from '../branding';
 
 @Component({
     selector: 'app-controller',
@@ -18,6 +19,7 @@ import { db, fromDb } from '../levels';
     styleUrl: './controller.component.css',
 })
 export class ControllerComponent {
+    readonly appName = appName;
     socket: Socket<ServerToClientEvents, ClientToServerEvents> = io();
     online = signal(false);
     faders = signal<Fader[]>([]);

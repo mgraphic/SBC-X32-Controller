@@ -14,9 +14,10 @@ import { spawnSync } from 'node:child_process';
 
 function fixture() {
     const root = mkdtempSync(join(tmpdir(), 'x32-deploy-test-'));
-    for (const dir of ['scripts', 'bin', '.secrets', 'data']) {
+    for (const dir of ['scripts', 'bin', '.secrets', 'data', 'frontend']) {
         mkdirSync(join(root, dir));
     }
+    writeFileSync(join(root, 'frontend/branding.local'), '\n\n\n\n');
     copyFileSync(
         new URL('./deploy.sh', import.meta.url),
         join(root, 'scripts/deploy.sh'),
@@ -43,10 +44,11 @@ fi
     );
     return {
         root,
-        run(revision, args = [], failCommand = '') {
+        run(revision, args = [], failCommand = '', input = '') {
             return spawnSync('bash', ['scripts/deploy.sh', ...args], {
                 cwd: root,
                 encoding: 'utf8',
+                input,
                 env: {
                     ...process.env,
                     PATH: `${join(root, 'bin')}:${process.env.PATH}`,
@@ -60,6 +62,62 @@ fi
         },
     };
 }
+
+test('prompts once for four names and preserves them on subsequent deployments', () => {
+    const f = fixture();
+    try {
+        rmSync(join(f.root, 'frontend/branding.local'));
+        const names = 'Mixer & Main\n\nApp "Name"\nShort $Name\n';
+        assert.equal(f.run('first', [], '', names).status, 0);
+        assert.equal(readFileSync(join(f.root, 'frontend/branding.local'), 'utf8'), names);
+        assert.equal(f.run('first').status, 0);
+        assert.equal(readFileSync(join(f.root, 'frontend/branding.local'), 'utf8'), names);
+    } finally {
+        f.cleanup();
+    }
+});
+
+test('an interrupted naming prompt does not save partial choices', () => {
+    const f = fixture();
+    try {
+        rmSync(join(f.root, 'frontend/branding.local'));
+        assert.notEqual(f.run('first', [], '', 'Only one name\n').status, 0);
+        assert.equal(f.run('first', [], '', '\n\n\n\n').status, 0);
+        assert.equal(readFileSync(join(f.root, 'frontend/branding.local'), 'utf8'), '\n\n\n\n');
+    } finally {
+        f.cleanup();
+    }
+});
+
+test('explains setup without color in redirected output or revealing the password', () => {
+    const f = fixture();
+    try {
+        rmSync(join(f.root, '.secrets/admin-password'));
+        const result = f.run('first', [], '', 'test-password\ntest-password\n');
+        assert.equal(result.status, 0, result.stderr);
+        assert.match(result.stdout, /\[1\/5\] Checking Docker Compose/);
+        assert.match(result.stdout, /\[3\/5\] Preparing admin authentication/);
+        assert.match(result.stdout, /Admin password \[0000\]: /);
+        assert.match(result.stdout, /default 0000 is insecure/);
+        assert.match(result.stdout, /Open http:\/\/localhost:8080/);
+        assert.doesNotMatch(result.stdout, /\x1b\[/);
+        assert.doesNotMatch(result.stdout, /test-password/);
+    } finally {
+        f.cleanup();
+    }
+});
+
+test('reports deployment failures without presenting success instructions', () => {
+    const f = fixture();
+    try {
+        const result = f.run('first', [], 'compose up -d --build');
+        assert.notEqual(result.status, 0);
+        assert.match(result.stderr, /Deployment stopped/);
+        assert.doesNotMatch(result.stdout, /Next steps:|finished starting/);
+    } finally {
+        f.cleanup();
+    }
+});
 
 test('regenerates an existing token on first deployment and after a revision change', () => {
     const f = fixture();

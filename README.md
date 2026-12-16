@@ -87,7 +87,11 @@ bash scripts/deploy.sh
 
 On Windows, run these commands from your Ubuntu home directory (for example, run `cd ~` first) so the project and its secrets stay in the Linux filesystem.
 
+The deployment script explains each step and uses color in supported terminals. Set `NO_COLOR=1` to disable color.
+
 The first run asks for an admin password and confirmation. Choose a strong password of 4 to 256 characters; typing is hidden. The script offers `0000` if the first entry is left blank, but **do not use that default**. It then builds a Docker image and uses `@mgraphic/cipher-token` inside a temporary container to generate an authentication secret before starting the app. The initial build may take several minutes.
+
+The script also asks separately for the mixer header, browser title, app name and home-screen name. Press Enter at any prompt to keep its original default; the default iOS home-screen title remains `X32 Controller`. These choices are saved in the Git-ignored `frontend/branding.local` file and reused for subsequent Docker builds. Existing installations are prompted once when they first run the updated script. To change the names later, remove that file and run the script again; back it up if you want to preserve your choices.
 
 The script keeps existing secrets on later runs and will not ask for a new password. Keep the `.secrets/` and `data/` directories private and back them up securely; `.secrets/admin-password` contains the bootstrap password in plaintext.
 
@@ -159,13 +163,11 @@ On iPadOS 16 and later, page and fader-strip overscroll are suppressed while nor
 
 ## Customize the app
 
-The mixer controls and their display names can be changed in **Settings** without editing code; save the configuration when finished. To change the app's branding or appearance, edit the following files in your local repository:
+The mixer controls and their display names can be changed in **Settings** without editing code; save the configuration when finished. To change the app's names, rerun the installation prompts as described above. For other appearance changes, edit the following files in your local repository:
 
 | What to customize | Where to edit |
 | --- | --- |
-| Name shown in the mixer header | Change `SBC MIXER` in [controller.component.html](frontend/src/components/controller.component.html). |
-| Browser tab title and iOS home-screen name | Change `<title>` and the `apple-mobile-web-app-title` content in [index.html](frontend/src/index.html). |
-| App and home-screen names | Change `name` and `short_name` in [manifest.webmanifest](frontend/src/manifest.webmanifest). Browsers may use different fields or allow a name to be entered when creating a shortcut. |
+| Mixer header, browser title, app and home-screen names | The deployment prompts configure these in `frontend/branding.local`. The home-screen name also sets the iOS web-app title when customized. Browsers may use different fields or allow a name to be entered when creating a shortcut. |
 | Home-screen icons | Replace [apple-touch-icon.png](frontend/src/apple-touch-icon.png) and/or [icon.svg](frontend/src/icon.svg). Keep the PNG at 192 × 192 pixels and update the manifest if you change icon filenames or sizes. |
 | Colors and styling | Edit page and common control styles in [styles.css](frontend/src/styles.css), mixer-specific styles in [controller.component.css](frontend/src/components/controller.component.css), and settings styles in [admin.component.css](frontend/src/components/admin.component.css). Browser theme colors are also set in `index.html` and the manifest. |
 
