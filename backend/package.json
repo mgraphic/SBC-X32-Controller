@@ -3,10 +3,10 @@
     "version": "1.0.0",
     "type": "module",
     "scripts": {
-        "build": "tsc",
-        "prestart": "npm run build",
+        "build": "tsc && esbuild dist/*.js --outdir=dist --allow-overwrite --format=esm --target=es2022 --minify",
+        "prestart": "node scripts/local-secrets.mjs && npm run build",
         "start": "concurrently -k \"npm:dev:server\" \"npm:dev:mock\"",
-        "dev:server": "nodemon --watch src --ext ts --exec \"npm run build && node dist/server.js\"",
+        "dev:server": "nodemon --watch src --ext ts --exec \"npm run build && node --import ./scripts/local-secrets.mjs dist/server.js\"",
         "dev:mock": "nodemon --watch dist/mock.js dist/mock.js",
         "mock": "node dist/mock.js"
     },
@@ -21,6 +21,7 @@
         "@types/node": "^22",
         "@types/express": "^5",
         "concurrently": "^10.1.0",
+        "esbuild": "^0.28.2",
         "nodemon": "^3.1.14"
     }
 }

@@ -169,10 +169,14 @@ From the repository root:
 ```bash
 cd backend
 npm ci
-AUTH_SECRET_FILE=/path/to/auth-secret ADMIN_PASSWORD_FILE=/path/to/admin-password npm start
+npm start
 ```
 
-`npm start` builds the backend, then runs the API on port `3000` and the mock mixer on UDP port `10023`. Nodemon rebuilds and restarts the backend when its TypeScript source changes. Keep the local secret files private; `ADMIN_PASSWORD_FILE` is needed when bootstrapping a new admin token.
+`npm start` creates missing authentication files in `.secrets/`, builds the backend, then runs the API on port `3000` and the mock mixer on UDP port `10023`. A new `.secrets/admin-password` defaults to `0000`, which is insecure and should be used only for isolated testing. To use a strong password instead, create that file before starting. Existing files are preserved. Keep `.secrets/` and `data/` private and backed up. If an admin token already exists, restore any missing secret files rather than generating replacements.
+
+Set `AUTH_SECRET_FILE` and `ADMIN_PASSWORD_FILE` before starting to use different paths. Nodemon rebuilds and restarts the backend when its TypeScript source changes.
+
+`npm run build` type-checks and compiles the backend, then minifies its JavaScript output. Runtime dependencies remain separate.
 
 ## Customize the app
 
