@@ -8,10 +8,13 @@ const files = [
     ['AUTH_SECRET_FILE', resolve(secretsDir, 'auth-secret')],
     ['ADMIN_PASSWORD_FILE', resolve(secretsDir, 'admin-password')],
 ];
+const dataDir = resolve(dirname(process.env.CONFIG_PATH || '../data/config.json'));
+const sharedCredentialFile = resolve(dataDir, 'admin.token');
 const credentialFile = resolve(
-    dirname(process.env.CONFIG_PATH || '../data/config.json'),
-    'admin.token',
+    process.env.ADMIN_CREDENTIAL_FILE || resolve(dataDir, 'admin.local.token'),
 );
+
+process.env.ADMIN_CREDENTIAL_FILE = credentialFile;
 
 function isFile(path) {
     try {
@@ -35,9 +38,9 @@ for (const [name, fallback] of files) {
 
 const missing = files.filter(([name]) => !isFile(process.env[name]));
 
-if (missing.length && isFile(credentialFile)) {
+if (missing.length && (isFile(credentialFile) || isFile(sharedCredentialFile))) {
     throw new Error(
-        `Cannot generate missing local secrets while ${credentialFile} exists. Restore the original secret files to preserve the admin login.`,
+        'Cannot generate missing local secrets while an admin token exists. Restore the original secret files to preserve the admin login.',
     );
 }
 

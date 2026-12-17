@@ -176,6 +176,8 @@ npm start
 
 Set `AUTH_SECRET_FILE` and `ADMIN_PASSWORD_FILE` before starting to use different paths. Nodemon rebuilds and restarts the backend when its TypeScript source changes.
 
+Local development shares the mixer configuration with Docker but stores its admin verifier separately in `data/admin.local.token`, leaving Docker's `data/admin.token` unchanged. The local token is created from the existing bootstrap password. Package changes can invalidate either token; stop the corresponding backend and regenerate only its token using the bootstrap password.
+
 `npm run build` type-checks and compiles the backend, then minifies its JavaScript output. Runtime dependencies remain separate.
 
 ## Customize the app

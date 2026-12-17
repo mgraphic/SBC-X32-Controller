@@ -33,6 +33,7 @@ function fixture(t) {
     delete env.AUTH_SECRET_FILE;
     delete env.ADMIN_PASSWORD_FILE;
     delete env.CONFIG_PATH;
+    delete env.ADMIN_CREDENTIAL_FILE;
 
     return {
         root,
@@ -42,7 +43,7 @@ function fixture(t) {
                       '--import',
                       script,
                       '-e',
-                      'console.log(JSON.stringify([process.env.AUTH_SECRET_FILE, process.env.ADMIN_PASSWORD_FILE]))',
+                      'console.log(JSON.stringify([process.env.AUTH_SECRET_FILE, process.env.ADMIN_PASSWORD_FILE, process.env.ADMIN_CREDENTIAL_FILE]))',
                   ]
                 : [script];
 
@@ -73,7 +74,11 @@ test('creates private local secrets once and supplies their paths to the server'
 
     const second = f.run({}, true);
     assert.equal(second.status, 0, second.stderr);
-    assert.deepEqual(JSON.parse(second.stdout), [secret, password]);
+    assert.deepEqual(JSON.parse(second.stdout), [
+        secret,
+        password,
+        join(f.root, 'data', 'admin.local.token'),
+    ]);
     assert.deepEqual(
         [secret, password].map((path) => readFileSync(path, 'utf8')),
         values,
@@ -87,11 +92,19 @@ test('honors custom secret paths and preserves existing files', (t) => {
     mkdirSync(join(f.root, 'custom'));
     writeFileSync(secret, 'existing-secret');
 
-    const result = f.run({ AUTH_SECRET_FILE: secret, ADMIN_PASSWORD_FILE: password }, true);
+    const credential = join(f.root, 'custom', 'token');
+    const result = f.run(
+        {
+            AUTH_SECRET_FILE: secret,
+            ADMIN_PASSWORD_FILE: password,
+            ADMIN_CREDENTIAL_FILE: credential,
+        },
+        true,
+    );
     assert.equal(result.status, 0, result.stderr);
     assert.equal(readFileSync(secret, 'utf8'), 'existing-secret');
     assert.equal(readFileSync(password, 'utf8'), '0000');
-    assert.ok(result.stdout.includes(JSON.stringify([secret, password])));
+    assert.ok(result.stdout.includes(JSON.stringify([secret, password, credential])));
 });
 
 test('preserves an existing password when generating a missing auth secret', (t) => {

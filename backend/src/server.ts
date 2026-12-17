@@ -92,7 +92,7 @@ const decipher = getDecipherToken();
 
 await decipher.keyFrom(keyOptions);
 
-const credentialFile = dirname(file) + '/admin.token';
+const credentialFile = process.env.ADMIN_CREDENTIAL_FILE || dirname(file) + '/admin.token';
 let credential: string;
 
 try {
@@ -120,11 +120,21 @@ try {
         }),
     );
 
+    mkdirSync(dirname(credentialFile), { recursive: true });
     writeFileSync(credentialFile + '.tmp', credential, { mode: 0o600 });
     renameSync(credentialFile + '.tmp', credentialFile);
 }
 
-const verifier: unknown = JSON.parse(decipher.untokenize(credential));
+let verifier: unknown;
+
+try {
+    verifier = JSON.parse(decipher.untokenize(credential));
+} catch (error: unknown) {
+    throw new Error(
+        `Cannot decrypt or parse admin credential ${credentialFile}. Check the authentication secret and backend package version; restore the matching files or regenerate the token from the bootstrap password.`,
+        { cause: error },
+    );
+}
 
 if (!isRecord(verifier) || typeof verifier.salt !== 'string' || typeof verifier.hash !== 'string') {
     throw new Error('Invalid credential');
