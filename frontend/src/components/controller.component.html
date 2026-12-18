@@ -19,6 +19,7 @@
                 </div>
                 <input
                     class="fader"
+                    [class.locked]="f.locked"
                     type="range"
                     min="0"
                     max="1"
@@ -58,6 +59,7 @@
             </div>
             <button
                 class="mute"
+                [class.locked]="f.locked"
                 [class.muted]="state()[f.controlId]?.muted"
                 [disabled]="!online() || f.locked || state()[f.controlId]?.muted === undefined"
                 (click)="mute(f)"

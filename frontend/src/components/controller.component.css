@@ -119,6 +119,11 @@ output {
     touch-action: none;
 }
 
+.fader.locked,
+.mute.locked {
+    cursor: not-allowed;
+}
+
 .fader::-webkit-slider-runnable-track {
     width: 8px;
     height: 100%;
