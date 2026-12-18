@@ -9,13 +9,26 @@ test(
     'mock streams subscribed meter banks and reflects output mute',
     { timeout: 8000 },
     async (t) => {
-        const mock = spawn(process.execPath, ['dist/mock.js'], {
-            cwd: new URL('..', import.meta.url),
-            stdio: ['ignore', 'pipe', 'pipe'],
-        });
+        const preload = `import dgram from 'node:dgram';
+const bind = dgram.Socket.prototype.bind;
+dgram.Socket.prototype.bind = function(port, address, ...args) {
+    if (port === 10023) {
+        this.once('listening', () => process.send(this.address().port));
+        return bind.call(this, 0, '127.0.0.1', ...args);
+    }
+    return bind.call(this, port, address, ...args);
+};`;
+        const mock = spawn(
+            process.execPath,
+            ['--import', 'data:text/javascript,' + encodeURIComponent(preload), 'dist/mock.js'],
+            {
+                cwd: new URL('..', import.meta.url),
+                stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
+            },
+        );
         t.after(() => mock.kill());
-        await Promise.race([
-            once(mock.stdout, 'data'),
+        const [port] = await Promise.race([
+            once(mock, 'message'),
             once(mock, 'exit').then(() => {
                 throw new Error('Mock failed to start');
             }),
@@ -41,7 +54,7 @@ test(
 
                 udp.on('message', handler);
             });
-        const send = (address, args) => udp.send({ address, args }, '127.0.0.1', 10023);
+        const send = (address, args) => udp.send({ address, args }, '127.0.0.1', port);
         const inputs = receive('/meters/0');
         const outputs = receive('/meters/2');
         for (const bank of ['/meters/0', '/meters/2'])

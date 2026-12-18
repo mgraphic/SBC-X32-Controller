@@ -2,6 +2,7 @@
     "name": "sbc-x32-controller-tools",
     "private": true,
     "scripts": {
+        "test": "npm --prefix backend run build && node --test",
         "format": "prettier --write . && eslint . --fix",
         "format:check": "prettier --check . && eslint .",
         "lint": "eslint .",
