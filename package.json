@@ -4,11 +4,14 @@
     "scripts": {
         "format": "prettier --write . && eslint . --fix",
         "format:check": "prettier --check . && eslint .",
+        "lint": "eslint .",
         "lint:spacing": "eslint ."
     },
     "devDependencies": {
+        "@eslint/js": "10.0.1",
         "@stylistic/eslint-plugin": "6.1.0",
         "eslint": "10.17.0",
+        "globals": "17.15.0",
         "prettier": "3.10.3",
         "typescript": "6.0.3",
         "typescript-eslint": "8.76.0"

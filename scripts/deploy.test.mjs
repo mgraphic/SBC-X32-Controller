@@ -94,7 +94,7 @@ test('explains setup without color in redirected output or revealing the passwor
         assert.match(result.stdout, /Admin password \[0000\]: /);
         assert.match(result.stdout, /default 0000 is insecure/);
         assert.match(result.stdout, /Open http:\/\/localhost:8080/);
-        assert.doesNotMatch(result.stdout, /\x1b\[/);
+        assert.equal(result.stdout.includes('\x1b['), false);
         assert.doesNotMatch(result.stdout, /test-password/);
     } finally {
         f.cleanup();

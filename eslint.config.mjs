@@ -1,16 +1,38 @@
+import js from '@eslint/js';
 import stylistic from '@stylistic/eslint-plugin';
-import tsParser from '@typescript-eslint/parser';
+import { defineConfig } from 'eslint/config';
+import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
-export default [
+export default defineConfig([
     {
         ignores: ['**/node_modules/**', '**/dist/**', '**/.angular/**', '.secrets/**', 'data/**'],
     },
     {
         files: ['**/*.{js,cjs,mjs,ts}'],
+        extends: [js.configs.recommended],
+    },
+    {
+        files: ['**/*.{js,mjs}'],
+        languageOptions: {
+            globals: globals.nodeBuiltin,
+        },
+    },
+    {
+        files: ['**/*.cjs'],
+        languageOptions: {
+            sourceType: 'commonjs',
+            globals: globals.node,
+        },
+    },
+    {
+        files: ['**/*.ts'],
+        extends: [tseslint.configs.recommended],
+    },
+    {
+        files: ['**/*.{js,cjs,mjs,ts}'],
         languageOptions: {
             ecmaVersion: 'latest',
-            sourceType: 'module',
         },
         plugins: {
             '@stylistic': stylistic,
@@ -28,12 +50,6 @@ export default [
     },
     {
         files: ['**/*.ts'],
-        languageOptions: {
-            parser: tsParser,
-        },
-        plugins: {
-            '@typescript-eslint': tseslint.plugin,
-        },
         rules: {
             '@typescript-eslint/explicit-member-accessibility': [
                 'error',
@@ -44,4 +60,4 @@ export default [
             ],
         },
     },
-];
+]);

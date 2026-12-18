@@ -182,6 +182,8 @@ Local development shares the mixer configuration with Docker but stores its admi
 
 `npm run build` type-checks and compiles the backend, then minifies its JavaScript output. Runtime dependencies remain separate.
 
+For repository-wide linting, run `npm ci` followed by `npm run lint` from the repository root. ESLint applies its recommended JavaScript and TypeScript rules alongside the project's spacing rules. `npm run format:check` also checks Prettier formatting.
+
 ## Customize the app
 
 The mixer controls and their display names can be changed in **Settings** without editing code; save the configuration when finished. To change the app's names, rerun the installation prompts as described above. For other appearance changes, edit the following files in your local repository:

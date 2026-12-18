@@ -13,6 +13,8 @@ declare module 'osc' {
         args?: OscArgument[];
     }
 
+    // The ambient constructor is referenced through typeof below.
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     class UDPPort {
         constructor(options: { localAddress: string; localPort: number; metadata: true });
         public on(event: 'ready', listener: () => void): this;

@@ -108,6 +108,8 @@ try {
     );
 
     if (password.length < 4 || password.length > 256) {
+        // A missing token triggers setup; it did not cause an invalid password.
+        // eslint-disable-next-line preserve-caught-error
         throw new Error('Invalid bootstrap password length');
     }
 
