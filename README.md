@@ -20,6 +20,8 @@ After logging in, configure the mixer connection and assigned controls:
 
 These screenshots use simulated mixer data and an example address. A new installation starts with no assigned controls.
 
+Drag a fader with a mouse or touch, or scroll over it with a mouse wheel or trackpad to adjust its level.
+
 Each fader has a live signal meter, scaled from −60 to 0 dBFS: green below −18 dBFS, yellow up to −6 dBFS, and red above that. Input and aux meters are pre-fader and pre-mute; bus, matrix and main meters show the mix bus meter levels. The stereo main meter shows the higher of left and right. An empty meter can indicate silence or unavailable metering.
 
 ## What you need

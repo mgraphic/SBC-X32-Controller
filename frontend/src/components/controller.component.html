@@ -29,6 +29,7 @@
                     [disabled]="!online() || f.locked || state()[f.controlId]?.value === undefined"
                     (input)="drag(f, $event, false)"
                     (change)="drag(f, $event, true)"
+                    (wheel)="scroll(f, $event)"
                 />
                 <div
                     class="meter"

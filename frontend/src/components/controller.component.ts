@@ -61,6 +61,11 @@ export class ControllerComponent {
 
     public noticeTimeout: ReturnType<typeof setTimeout> | null = null;
 
+    private readonly scrolling = new Map<
+        HTMLInputElement,
+        { value: number; timeout: ReturnType<typeof setTimeout> }
+    >();
+
     constructor() {
         this.socket.on('snapshot', (s) => {
             this.online.set(s.connected);
@@ -125,6 +130,63 @@ export class ControllerComponent {
 
     public drag(f: Fader, e: Event, final: boolean) {
         const el = e.target as HTMLInputElement;
+        this.stopScrolling(el);
+        this.updateFader(f, el, final);
+    }
+
+    public scroll(f: Fader, e: WheelEvent) {
+        const el = e.currentTarget as HTMLInputElement;
+
+        if (el.disabled || e.ctrlKey || e.deltaY === 0) {
+            return;
+        }
+
+        e.preventDefault();
+        const previous = this.scrolling.get(el);
+
+        if (previous) {
+            clearTimeout(previous.timeout);
+        }
+
+        const pixels =
+            e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? el.clientHeight : 1);
+        let start = previous?.value ?? Number(el.value);
+
+        if (!previous && this.softUnitySnap && start === 0.75) {
+            // Let a new scroll gesture escape the snap zone.
+            start -= Math.sign(pixels) * 0.012;
+        }
+
+        const value = Math.max(0, Math.min(f.max, start - pixels * 0.0002));
+        el.value = String(value);
+        this.updateFader(f, el, false);
+
+        const timeout = setTimeout(() => {
+            this.scrolling.delete(el);
+
+            if (el.isConnected && !el.disabled) {
+                el.value = String(value);
+                this.updateFader(f, el, true);
+            }
+        }, 80);
+        this.scrolling.set(el, { value, timeout });
+    }
+
+    public ngOnDestroy() {
+        for (const { timeout } of this.scrolling.values()) clearTimeout(timeout);
+        this.scrolling.clear();
+    }
+
+    private stopScrolling(el: HTMLInputElement) {
+        const scrolling = this.scrolling.get(el);
+
+        if (scrolling) {
+            clearTimeout(scrolling.timeout);
+            this.scrolling.delete(el);
+        }
+    }
+
+    private updateFader(f: Fader, el: HTMLInputElement, final: boolean) {
         let v = Number(el.value);
         if (this.softUnitySnap && Math.abs(v - 0.75) < 0.012) v = 0.75;
         v = Math.min(v, f.max);
